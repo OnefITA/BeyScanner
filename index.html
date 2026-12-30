@@ -793,8 +793,26 @@
       training: 'bx_v2_training_examples',
       history: 'bx_v2_scan_history',
       apiKey: 'bx_scanner_api_key',
-      model: 'bx_scanner_model'
+      model: 'bx_scanner_model',
+      montatoSlots: 'bx_v2_montato_slots'
     };
+
+    function loadSavedSlots() {
+      try {
+        const raw = sessionStorage.getItem(STORAGE_KEYS.montatoSlots);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length === 3) return parsed;
+        }
+      } catch (e) {}
+      return [null, null, null];
+    }
+
+    function persistSlots() {
+      try {
+        sessionStorage.setItem(STORAGE_KEYS.montatoSlots, JSON.stringify(state.montatoSlots));
+      } catch (e) {}
+    }
 
     const state = {
       mode: 'Montato',
@@ -802,7 +820,7 @@
       stream: null,
       facingMode: 'environment',
       capturedDataUrl: null,
-      montatoSlots: [null, null, null], // 0: Top Lama, 1: Fianco, 2: Obliqua
+      montatoSlots: loadSavedSlots(), // 0: Top Lama, 1: Fianco, 2: Obliqua
       activeSlot: 0,
       lastResolution: '--',
       lastLatency: 0,
@@ -950,9 +968,19 @@
           : 'angle-slot-btn relative rounded-2xl border border-slate-800 bg-slate-900/90 p-2 text-left transition active:scale-95 overflow-hidden';
       }
       if (isMontato) {
-        el.currentModeLabel.textContent = `Montato · ${labels[state.activeSlot]}`;
+        const filled = state.montatoSlots.filter(Boolean).length;
+        el.currentModeLabel.textContent = `Montato · ${labels[state.activeSlot]} (${filled}/3)`;
+        if (filled === 3) {
+          el.captureActions.classList.add('hidden');
+          el.analyzeBar.classList.remove('hidden');
+          el.analyzeBtn.textContent = 'ANALIZZA CON AI (3/3)';
+        } else {
+          el.captureActions.classList.remove('hidden');
+          el.analyzeBar.classList.add('hidden');
+        }
       } else {
         el.currentModeLabel.textContent = state.mode;
+        el.analyzeBtn.textContent = 'ANALIZZA CON AI';
       }
     }
 
@@ -966,18 +994,18 @@
 
       if (state.mode === 'Montato') {
         state.montatoSlots[state.activeSlot] = { dataUrl, resolution };
-        updateSlotUI();
+        persistSlots();
         const filledCount = state.montatoSlots.filter(Boolean).length;
         if (filledCount < 3) {
-          // Move automatically to next empty slot
           const nextEmpty = state.montatoSlots.findIndex(s => !s);
           if (nextEmpty !== -1) state.activeSlot = nextEmpty;
           updateSlotUI();
-          el.captureActions.classList.remove('hidden');
-          el.analyzeBar.classList.add('hidden');
-          showToast(`Foto ${filledCount}/3 salvata! Scatta la prossima angolazione.`, 'info');
+          showToast(`Foto ${filledCount}/3 salvata! Scatta ${['TOP', 'LATO', 'OBLIQUA'][state.activeSlot]}.`, 'info');
           return;
         }
+        updateSlotUI();
+        showToast('Tutte e 3 le foto salvate! Premi ANALIZZA CON AI.', 'success');
+        return;
       }
 
       el.captureActions.classList.add('hidden');
@@ -990,6 +1018,7 @@
       if (state.mode === 'Montato') {
         state.montatoSlots = [null, null, null];
         state.activeSlot = 0;
+        persistSlots();
         updateSlotUI();
       }
       el.previewImage.classList.add('hidden');
@@ -1388,7 +1417,13 @@
     }
 
     async function analyzeWithAI() {
-      if (!state.capturedDataUrl) {
+      if (state.mode === 'Montato') {
+        const filled = state.montatoSlots.filter(Boolean).length;
+        if (filled < 3) {
+          showToast(`Servono tutte e 3 le foto (ne hai ${filled}/3)!`, 'warning');
+          return;
+        }
+      } else if (!state.capturedDataUrl) {
         showToast('Scatta o carica prima una foto!', 'warning');
         return;
       }
@@ -1951,6 +1986,17 @@ Rispondi SOLO con un oggetto JSON valido con queste chiavi:
     updateTrainingBadges();
     renderTrainingList();
     renderHistory();
+    // Ripristina automaticamente l'anteprima se c'erano foto già salvate in sessionStorage
+    const firstSavedSlot = state.montatoSlots.findIndex(Boolean);
+    if (firstSavedSlot !== -1) {
+      const nextEmpty = state.montatoSlots.findIndex(s => !s);
+      state.activeSlot = nextEmpty !== -1 ? nextEmpty : 0;
+      const lastImg = state.montatoSlots.filter(Boolean).slice(-1)[0];
+      state.capturedDataUrl = lastImg.dataUrl;
+      el.previewImage.src = lastImg.dataUrl;
+      el.previewImage.classList.remove('hidden');
+      el.viewportPlaceholder.classList.add('hidden');
+    }
     updateSlotUI();
   </script>
 </body>
