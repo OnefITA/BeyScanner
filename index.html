@@ -64,6 +64,30 @@
 </head>
 <body class="min-h-screen flex flex-col font-sans selection:bg-cyan-500/30">
 
+  <!-- STARTUP LOADING SCREEN & ONLINE DB SYNC -->
+  <div id="appLoadingScreen" class="fixed inset-0 z-50 bg-[#050810] flex flex-col items-center justify-center p-6 text-center transition-opacity duration-500">
+    <div class="relative w-20 h-20 mb-6 flex items-center justify-center">
+      <div class="absolute inset-0 rounded-full border-4 border-cyan-500/20 border-t-cyan-400 animate-spin"></div>
+      <div class="absolute inset-2.5 rounded-full border-2 border-amber-500/20 border-b-amber-400 animate-spin" style="animation-direction: reverse; animation-duration: 1.4s;"></div>
+      <svg class="w-7 h-7 text-cyan-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 3v4M12 17v4M3 12h4M17 12h4" />
+      </svg>
+    </div>
+    <h2 class="font-display font-bold text-3xl text-white tracking-wider">BEYBLADE <span class="text-cyan-400">X</span></h2>
+    <p id="bootStatusTitle" class="text-xs font-bold uppercase tracking-widest text-cyan-300 mt-1">Inizializzazione Database...</p>
+    <p id="bootStatusDesc" class="text-[11px] text-slate-400 mt-2 max-w-xs leading-relaxed">
+      Verifica aggiornamenti pezzi BX / UX / CX / Hasbro dai siti specializzati.
+    </p>
+    <div class="w-full max-w-xs h-2 bg-slate-900 border border-slate-800 rounded-full overflow-hidden mt-5">
+      <div id="bootProgressBar" class="h-full bg-gradient-to-r from-cyan-400 via-blue-500 to-indigo-500 rounded-full transition-all duration-300" style="width: 15%"></div>
+    </div>
+    <p id="bootStatsText" class="text-[10px] font-mono text-slate-500 mt-2.5">Cache locale: -- Blades · -- Ratchets · -- Bits</p>
+    <button id="skipBootSyncBtn" type="button" class="mt-6 px-4 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-semibold text-slate-300 hover:text-white active:scale-95 transition">
+      Salta e apri scanner
+    </button>
+  </div>
+
   <!-- TOP HEADER -->
   <header class="sticky top-0 z-40 glass border-b border-slate-800/90 px-4 py-3">
     <div class="max-w-md mx-auto flex items-center justify-between">
@@ -488,9 +512,18 @@
 
     <!-- ==================== TAB 2: DATABASE ==================== -->
     <section id="tab-database" class="hidden space-y-4">
-      <div>
-        <h2 class="font-display font-bold text-2xl text-white">Database Beyblade X</h2>
-        <p id="dbCountSummary" class="text-xs text-slate-400">Archivio locale completo per il riconoscimento AI</p>
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <h2 class="font-display font-bold text-2xl text-white">Database Beyblade X</h2>
+          <p id="dbCountSummary" class="text-xs text-slate-400">Archivio locale completo per il riconoscimento AI</p>
+          <p id="dbLastSyncText" class="text-[10px] text-cyan-400/80 mt-0.5">Ultimo sync online: mai</p>
+        </div>
+        <button id="syncDbNowBtn" type="button" class="shrink-0 px-3 py-2 rounded-xl bg-cyan-500/15 border border-cyan-500/40 text-cyan-300 text-[11px] font-bold hover:bg-cyan-500/25 active:scale-95 transition flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+          </svg>
+          Aggiorna Online
+        </button>
       </div>
 
       <!-- Filter Pills -->
@@ -506,6 +539,29 @@
           <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
         </svg>
         <input id="dbSearchInput" type="text" placeholder="Cerca per nome, codice, linea o tipo..." class="w-full bg-slate-900 border border-slate-800 rounded-2xl pl-10 pr-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
+      </div>
+
+      <!-- Dynamic JSON Database (15-day schedule + External URL / Drive backup) -->
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <p class="text-[11px] font-bold uppercase text-cyan-300 tracking-wide">Database Dinamico (15 gg)</p>
+          <span class="text-[10px] text-slate-400">Auto-check all'avvio</span>
+        </div>
+        <div class="flex gap-2">
+          <input id="externalDbUrlInput" type="url" placeholder="URL pubblico beyblade-x-db.json (opzionale)" class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-[11px] text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
+          <button id="saveExternalDbUrlBtn" type="button" class="px-3 py-2 rounded-xl bg-cyan-500/20 border border-cyan-500/40 text-cyan-300 text-[11px] font-bold active:scale-95 transition">
+            Salva
+          </button>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="exportDbBtn" type="button" class="py-2 px-2 rounded-xl bg-slate-800 border border-slate-700 text-[11px] font-bold text-cyan-300 active:scale-95 transition">
+            Esporta DB JSON
+          </button>
+          <label class="py-2 px-2 rounded-xl bg-slate-800 border border-slate-700 text-[11px] font-bold text-emerald-300 text-center cursor-pointer active:scale-95 transition">
+            Importa DB JSON
+            <input id="importDbInput" type="file" accept=".json,application/json" class="hidden" />
+          </label>
+        </div>
       </div>
 
       <div id="dbList" class="space-y-2.5"></div>
@@ -794,8 +850,12 @@
       history: 'bx_v2_scan_history',
       apiKey: 'bx_scanner_api_key',
       model: 'bx_scanner_model',
-      montatoSlots: 'bx_v2_montato_slots'
+      montatoSlots: 'bx_v2_montato_slots',
+      dbCache: 'bx_v2_db_cache',
+      dbLastSync: 'bx_v2_db_last_sync',
+      externalDbUrl: 'bx_v2_external_db_url'
     };
+    const DB_SYNC_INTERVAL_DAYS = 15;
 
     function loadSavedSlots() {
       try {
@@ -908,8 +968,20 @@
       teachNote: document.getElementById('teachNote'),
       saveCorrectionBtn: document.getElementById('saveCorrectionBtn'),
       dbCountSummary: document.getElementById('dbCountSummary'),
+      dbLastSyncText: document.getElementById('dbLastSyncText'),
+      syncDbNowBtn: document.getElementById('syncDbNowBtn'),
+      appLoadingScreen: document.getElementById('appLoadingScreen'),
+      bootStatusTitle: document.getElementById('bootStatusTitle'),
+      bootStatusDesc: document.getElementById('bootStatusDesc'),
+      bootProgressBar: document.getElementById('bootProgressBar'),
+      bootStatsText: document.getElementById('bootStatsText'),
+      skipBootSyncBtn: document.getElementById('skipBootSyncBtn'),
       dbCatBtns: document.querySelectorAll('.db-cat-btn'),
       dbSearchInput: document.getElementById('dbSearchInput'),
+      externalDbUrlInput: document.getElementById('externalDbUrlInput'),
+      saveExternalDbUrlBtn: document.getElementById('saveExternalDbUrlBtn'),
+      exportDbBtn: document.getElementById('exportDbBtn'),
+      importDbInput: document.getElementById('importDbInput'),
       dbList: document.getElementById('dbList'),
       trainTotalCount: document.getElementById('trainTotalCount'),
       exportTrainBtn: document.getElementById('exportTrainBtn'),
@@ -1163,51 +1235,302 @@
       fill(el.teachRatchet, BX_DB.ratchets, 'Ratchet');
       fill(el.teachBit, BX_DB.bits, 'Bit', i => ` (${i.code})`);
       el.dbCountSummary.textContent = `${BX_DB.blades.length} Blades · ${BX_DB.ratchets.length} Ratchets · ${BX_DB.bits.length} Bits`;
+      const lastSync = localStorage.getItem(STORAGE_KEYS.dbLastSync);
+      el.dbLastSyncText.textContent = lastSync
+        ? `Ultimo sync online: ${new Date(Number(lastSync)).toLocaleString('it-IT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}`
+        : 'Ultimo sync online: solo database integrato';
     }
 
     function renderDatabase() {
+      const list = BX_DB[state.dbCategory] || [];
       const q = (el.dbSearchInput.value || '').trim().toLowerCase();
-      const cat = state.dbCategory;
-      const items = BX_DB[cat].filter(item => {
-        if (!q) return true;
-        return [item.name, item.line, item.code, item.type, item.visual]
-          .filter(Boolean)
-          .some(v => v.toLowerCase().includes(q));
-      });
+      const filtered = q
+        ? list.filter(item =>
+            (item.name || '').toLowerCase().includes(q) ||
+            (item.line || '').toLowerCase().includes(q) ||
+            (item.code || '').toLowerCase().includes(q) ||
+            (item.type || '').toLowerCase().includes(q) ||
+            (item.visual || '').toLowerCase().includes(q)
+          )
+        : list;
 
-      if (!items.length) {
-        el.dbList.innerHTML = `<div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 text-center text-xs text-slate-400">Nessun componente trovato per "${q}".</div>`;
+      if (!filtered.length) {
+        el.dbList.innerHTML = `<div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-6 text-center text-xs text-slate-400">Nessun pezzo trovato per "${q}".</div>`;
         return;
       }
 
-      el.dbList.innerHTML = items.map(item => `
+      el.dbList.innerHTML = filtered.map(item => `
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 space-y-1.5">
-          <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2 min-w-0">
-              <p class="font-display font-bold text-lg text-white truncate">${item.name}</p>
-              ${item.line ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-slate-800 border border-slate-700 text-cyan-300">${item.line}</span>` : ''}
-              ${item.code ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-slate-800 border border-slate-700 text-amber-300">${item.code}</span>` : ''}
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                ${item.line ? `<span class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-[9px] font-bold text-cyan-300">${item.line}</span>` : ''}
+                ${item.code ? `<span class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-[9px] font-bold text-amber-300">${item.code}</span>` : ''}
+                <span class="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase ${typeBadgeClass(item.type)}">${item.type}</span>
+              </div>
+              <p class="font-display font-bold text-lg text-white leading-tight mt-0.5">${item.name}</p>
             </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <span class="text-xs font-bold text-slate-300">${item.weight}g</span>
-              <span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase ${typeBadgeClass(item.type)}">${item.type}</span>
+            <div class="text-right shrink-0">
+              <span class="font-display font-bold text-base text-cyan-400">${item.weight} g</span>
+              ${item.height ? `<p class="text-[9px] text-slate-400">${item.height}mm · ${item.protrusions}p</p>` : ''}
             </div>
           </div>
-          <p class="text-[11px] text-slate-400 leading-snug">${item.visual}</p>
+          ${item.visual ? `<p class="text-[11px] text-slate-400 leading-snug">${item.visual}</p>` : ''}
         </div>
       `).join('');
     }
 
     /**
      * =========================================================
-     * 5. CAMERA & IMAGE COMPRESSION
+     * 4B. ONLINE DATABASE SYNC (GEMINI + GOOGLE SEARCH GROUNDING)
      * =========================================================
      */
+    let bootSkipped = false;
+
+    function normKey(s) {
+      return (s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    }
+
+    function updateBootStats() {
+      el.bootStatsText.textContent = `Database: ${BX_DB.blades.length} Blades · ${BX_DB.ratchets.length} Ratchets · ${BX_DB.bits.length} Bits`;
+    }
+
+    function loadCachedDatabase() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.dbCache);
+        if (!raw) return;
+        const cached = JSON.parse(raw);
+        mergeDatabaseParts(cached, false);
+      } catch (e) {}
+    }
+
+    function mergeDatabaseParts(incoming, save = true) {
+      let added = 0;
+      const addUnique = (targetArr, list, defaults) => {
+        if (!Array.isArray(list)) return;
+        const existing = new Set(targetArr.map(i => normKey(i.name)));
+        list.forEach(item => {
+          if (!item || !item.name) return;
+          const k = normKey(item.name);
+          if (!k || existing.has(k)) return;
+          existing.add(k);
+          targetArr.push({ ...defaults, ...item });
+          added++;
+        });
+      };
+
+      addUnique(BX_DB.blades, incoming.blades, { line: 'BX', type: 'BAL', weight: 34.0, visual: 'Aggiornato online' });
+      addUnique(BX_DB.ratchets, incoming.ratchets, { height: 6.0, protrusions: 3, type: 'BAL', weight: 6.5, visual: 'Aggiornato online' });
+      addUnique(BX_DB.bits, incoming.bits, { code: '', type: 'BAL', weight: 2.1, visual: 'Aggiornato online' });
+
+      if (save) {
+        try {
+          localStorage.setItem(STORAGE_KEYS.dbCache, JSON.stringify(BX_DB));
+          localStorage.setItem(STORAGE_KEYS.dbLastSync, String(Date.now()));
+        } catch (e) {}
+      }
+      populateTeachDropdowns();
+      renderDatabase();
+      updateBootStats();
+      return added;
+    }
+
+    function hideLoadingScreen() {
+      el.appLoadingScreen.classList.add('opacity-0', 'pointer-events-none');
+      setTimeout(() => {
+        el.appLoadingScreen.classList.add('hidden');
+      }, 450);
+    }
+
+    function extractJsonFromText(text) {
+      if (!text) return null;
+      const cleaned = text.replace(/```json/gi, '').replace(/```/g, '').trim();
+      const start = cleaned.indexOf('{');
+      const end = cleaned.lastIndexOf('}');
+      if (start === -1 || end === -1 || end <= start) return null;
+      return JSON.parse(cleaned.slice(start, end + 1));
+    }
+
+    async function syncDatabaseOnline(options = { force: false, showBoot: false }) {
+      const apiKey = (state.apiKey || DEFAULT_API_KEY || '').trim();
+      if (!apiKey && isLocalStandalone()) {
+        if (options.showBoot) {
+          el.bootStatusTitle.textContent = 'Modalità Offline / Locale';
+          el.bootStatusDesc.textContent = 'Inserisci la tua chiave API Gemini nelle impostazioni per aggiornare il DB dal web.';
+          el.bootProgressBar.style.width = '100%';
+          setTimeout(hideLoadingScreen, 900);
+        } else {
+          showToast('Inserisci prima la chiave API Gemini nelle impostazioni (ingranaggio).', 'warning');
+          openSettingsModal();
+        }
+        return;
+      }
+
+      const lastSync = Number(localStorage.getItem(STORAGE_KEYS.dbLastSync) || '0');
+      const cacheAgeMs = Date.now() - lastSync;
+      const syncIntervalMs = DB_SYNC_INTERVAL_DAYS * 24 * 60 * 60 * 1000;
+      const externalUrl = (localStorage.getItem(STORAGE_KEYS.externalDbUrl) || '').trim();
+
+      // 1. Se configurato un URL esterno JSON, proviamo prima a leggere quello
+      if (externalUrl && (options.force || cacheAgeMs >= syncIntervalMs || lastSync === 0)) {
+        try {
+          if (options.showBoot) {
+            el.bootStatusTitle.textContent = 'Caricamento DB esterno...';
+            el.bootStatusDesc.textContent = 'Lettura del file JSON remoto configurato...';
+            el.bootProgressBar.style.width = '30%';
+          }
+          const resp = await fetch(externalUrl, { cache: 'no-store' });
+          if (resp.ok) {
+            const remoteDb = await resp.json();
+            const added = mergeDatabaseParts(remoteDb, true);
+            if (options.showBoot) {
+              el.bootProgressBar.style.width = '100%';
+              el.bootStatusTitle.textContent = 'Database esterno caricato!';
+              el.bootStatusDesc.textContent = `${BX_DB.blades.length} Blades · ${BX_DB.ratchets.length} Ratchets · ${BX_DB.bits.length} Bits pronti.`;
+              setTimeout(hideLoadingScreen, 600);
+            }
+            showToast(added > 0 ? `DB esterno aggiornato (+${added} nuovi pezzi)!` : 'DB esterno sincronizzato.', 'success');
+            return;
+          }
+        } catch (e) {
+          showToast('URL DB esterno non raggiungibile (CORS o offline). Passo al sync locale.', 'warning');
+        }
+      }
+
+      if (!options.force && lastSync > 0 && cacheAgeMs < syncIntervalMs && options.showBoot) {
+        const daysLeft = Math.max(1, Math.ceil((syncIntervalMs - cacheAgeMs) / (24 * 60 * 60 * 1000)));
+        el.bootStatusTitle.textContent = 'Database già aggiornato';
+        el.bootStatusDesc.textContent = `Prossimo controllo automatico tra ${daysLeft} giorni.`;
+        el.bootProgressBar.style.width = '100%';
+        setTimeout(hideLoadingScreen, 450);
+        return;
+      }
+
+      // Mostra sempre il pannello di avanzamento per una sync trasparente e completa
+      bootSkipped = false;
+      el.appLoadingScreen.classList.remove('hidden', 'opacity-0', 'pointer-events-none');
+      el.syncDbNowBtn.disabled = true;
+      el.syncDbNowBtn.classList.add('opacity-60');
+
+      const activeModel = state.model || 'gemini-2.5-flash';
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${activeModel}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+      const steps = [
+        {
+          label: 'Blades BX & X-Over',
+          key: 'blades',
+          searchHint: 'TUTTE le Blade ufficiali Takara Tomy / Hasbro della linea BX (Basic Line) e X-Over Project (remake classici)',
+          schema: '{"blades":[{"name":"NomeEsatto","line":"BX","type":"ATK|DEF|STA|BAL","weight":34.5,"visual":"breve descrizione visiva in italiano"}]}'
+        },
+        {
+          label: 'Blades UX & CX',
+          key: 'blades',
+          searchHint: 'TUTTE le Blade ufficiali della linea UX (Unique Line) e CX (Custom Line) di Beyblade X',
+          schema: '{"blades":[{"name":"NomeEsatto","line":"UX|CX","type":"ATK|DEF|STA|BAL","weight":35.5,"visual":"breve descrizione visiva in italiano"}]}'
+        },
+        {
+          label: 'Blades Hasbro & Collab',
+          key: 'blades',
+          searchHint: 'TUTTE le Blade esclusive Hasbro e collaborazioni ufficiali Beyblade X (Transformers, Marvel, Star Wars, Jurassic World, ecc.)',
+          schema: '{"blades":[{"name":"NomeEsatto","line":"BX","type":"ATK|DEF|STA|BAL","weight":33.0,"visual":"breve descrizione visiva in italiano"}]}'
+        },
+        {
+          label: 'Ratchets completi',
+          key: 'ratchets',
+          searchHint: 'TUTTI i Ratchet ufficiali Beyblade X di ogni combinazione punte/altezza (0-xx, 1-xx, 2-xx, 3-xx, 4-xx, 5-xx, 6-xx, 7-xx, 9-xx, ecc.)',
+          schema: '{"ratchets":[{"name":"X-YY","height":6.0,"protrusions":3,"type":"ATK|DEF|STA|BAL","weight":6.5,"visual":"breve descrizione visiva in italiano"}]}'
+        },
+        {
+          label: 'Bits completi',
+          key: 'bits',
+          searchHint: 'TUTTI i Bit (punte) ufficiali Beyblade X rilasciati da Takara Tomy e Hasbro (inclusi variante Gear, High, Low, Metal, Rush, Hexa, Elevate, Glide, Level, Cyclone, Accel, ecc.)',
+          schema: '{"bits":[{"name":"NomeEsatto","code":"XX","type":"ATK|DEF|STA|BAL","weight":2.1,"visual":"breve descrizione visiva in italiano"}]}'
+        }
+      ];
+
+      let totalAdded = 0;
+
+      try {
+        for (let i = 0; i < steps.length; i++) {
+          if (bootSkipped) break;
+          const step = steps[i];
+          const maxPasses = 2; // se il primo passaggio trova molti pezzi, fa un controllo extra per non lasciarne indietro
+
+          for (let pass = 1; pass <= maxPasses; pass++) {
+            if (bootSkipped) break;
+            const progressPct = Math.round(((i + (pass - 1) * 0.4) / steps.length) * 90) + 5;
+            el.bootProgressBar.style.width = `${progressPct}%`;
+            el.bootStatusTitle.textContent = `[${i + 1}/${steps.length}] ${step.label}${pass > 1 ? ' (verifica extra)' : ''}`;
+            el.bootStatusDesc.textContent = 'Ricerca approfondita su beyblade.fandom.com, beybase.com, worldbeyblade.org, takaratomy.co.jp...';
+
+            const knownList = (BX_DB[step.key] || []).map(x => x.name).join(', ');
+            const prompt = `Sei un archivista competitivo di Beyblade X.
+Cerca su siti specializzati (beyblade.fandom.com, beybase.com, worldbeyblade.org, takaratomy.co.jp, beyblade.com) l'elenco COMPLETO ed ESAUSTIVO di: ${step.searchHint}.
+
+Escludi i pezzi già presenti in questa lista:
+${knownList}
+
+Restituisci ESCLUSIVAMENTE un oggetto JSON valido (nessun testo extra, nessun commento) seguendo esattamente questo schema:
+${step.schema}
+
+Se non esistono altri pezzi ufficiali mancanti per questa categoria, restituisci {"${step.key}":[]}.`;
+
+            const payload = {
+              contents: [{ role: 'user', parts: [{ text: prompt }] }],
+              tools: [{ google_search: {} }]
+            };
+
+            const result = await callGeminiWithRetry(apiUrl, payload, 2, 1200);
+            const text = result?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+            const parsed = extractJsonFromText(text);
+            const addedNow = parsed ? mergeDatabaseParts(parsed, true) : 0;
+            totalAdded += addedNow;
+            updateBootStats();
+
+            // Se questo passaggio ha aggiunto meno di 4 pezzi nuovi, consideriamo la categoria completa
+            if (addedNow < 4) break;
+          }
+        }
+
+        // Aggiorna la data dell'ultimo sync anche se totalAdded è 0
+        try {
+          localStorage.setItem(STORAGE_KEYS.dbLastSync, String(Date.now()));
+        } catch (e) {}
+        populateTeachDropdowns();
+
+        if (!bootSkipped) {
+          el.bootProgressBar.style.width = '100%';
+          el.bootStatusTitle.textContent = totalAdded > 0
+            ? `Sync completo: +${totalAdded} nuovi pezzi!`
+            : 'Database già al 100% completo';
+          el.bootStatusDesc.textContent = `${BX_DB.blades.length} Blades · ${BX_DB.ratchets.length} Ratchets · ${BX_DB.bits.length} Bits pronti.`;
+          setTimeout(hideLoadingScreen, 900);
+        }
+        showToast(
+          totalAdded > 0 ? `Sync completa: +${totalAdded} pezzi aggiunti!` : 'Database verificato: nessun pezzo mancante.',
+          'success'
+        );
+      } catch (err) {
+        if (!bootSkipped) {
+          el.bootStatusTitle.textContent = 'Sync online interrotto';
+          el.bootStatusDesc.textContent = totalAdded > 0
+            ? `Salvati comunque +${totalAdded} nuovi pezzi prima dell'errore.`
+            : 'Uso il database locale salvato sul dispositivo.';
+          el.bootProgressBar.style.width = '100%';
+          setTimeout(hideLoadingScreen, 1100);
+        }
+        showToast(`Errore sync: ${err.message}`, 'error');
+      } finally {
+        el.syncDbNowBtn.disabled = false;
+        el.syncDbNowBtn.classList.remove('opacity-60');
+      }
+    }
+
     async function startCamera() {
       stopCamera();
       try {
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          throw new Error('Camera live non disponibile');
+          throw new Error('Fotocamera live non supportata dal browser. Usa Galleria / File.');
         }
         const stream = await navigator.mediaDevices.getUserMedia({
           video: { facingMode: state.facingMode, width: { ideal: 1280 }, height: { ideal: 960 } },
@@ -1224,8 +1547,8 @@
         el.shutterBtn.classList.remove('hidden');
         el.analyzeBar.classList.add('hidden');
         el.captureActions.classList.remove('hidden');
-      } catch (e) {
-        showToast('Fotocamera live bloccata dal browser. Uso Galleria / File.', 'warning');
+      } catch (err) {
+        showToast('Fotocamera live non disponibile. Uso Galleria / File.', 'warning');
         el.fileInput.click();
       }
     }
@@ -1817,6 +2140,40 @@ Rispondi SOLO con un oggetto JSON valido con queste chiavi:
 
     el.dbSearchInput.addEventListener('input', renderDatabase);
 
+    el.saveExternalDbUrlBtn.addEventListener('click', () => {
+      const url = (el.externalDbUrlInput.value || '').trim();
+      localStorage.setItem(STORAGE_KEYS.externalDbUrl, url);
+      showToast(url ? 'URL database esterno salvato!' : 'URL rimosso: uso cache locale.', 'success');
+    });
+
+    el.exportDbBtn.addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(BX_DB, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `beyblade-x-db.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('File beyblade-x-db.json esportato! Puoi caricarlo sul tuo Drive.', 'success');
+    });
+
+    el.importDbInput.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const imported = JSON.parse(ev.target.result);
+          const added = mergeDatabaseParts(imported, true);
+          showToast(`DB importato: +${added} nuovi pezzi aggiunti!`, 'success');
+        } catch (err) {
+          showToast('File JSON database non valido.', 'error');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
     el.openCameraBtn.addEventListener('click', startCamera);
     el.closeCameraBtn.addEventListener('click', stopCamera);
     el.switchCameraBtn.addEventListener('click', () => {
@@ -1979,13 +2336,25 @@ Rispondi SOLO con un oggetto JSON valido con queste chiavi:
       showToast('Chiave API rimossa dal dispositivo.', 'info');
     });
 
+    el.skipBootSyncBtn.addEventListener('click', () => {
+      bootSkipped = true;
+      hideLoadingScreen();
+    });
+
+    el.syncDbNowBtn.addEventListener('click', () => {
+      syncDatabaseOnline({ force: true, showBoot: false });
+    });
+
     // Init
+    loadCachedDatabase();
+    el.externalDbUrlInput.value = localStorage.getItem(STORAGE_KEYS.externalDbUrl) || '';
     updateApiUiStatus();
     populateTeachDropdowns();
     renderDatabase();
     updateTrainingBadges();
     renderTrainingList();
     renderHistory();
+    updateBootStats();
     // Ripristina automaticamente l'anteprima se c'erano foto già salvate in sessionStorage
     const firstSavedSlot = state.montatoSlots.findIndex(Boolean);
     if (firstSavedSlot !== -1) {
@@ -1998,6 +2367,7 @@ Rispondi SOLO con un oggetto JSON valido con queste chiavi:
       el.viewportPlaceholder.classList.add('hidden');
     }
     updateSlotUI();
+    syncDatabaseOnline({ force: false, showBoot: true });
   </script>
 </body>
 </html>
