@@ -1,0 +1,1977 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#050810" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Beyblade X AI Scanner v2</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Rajdhani -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Rajdhani', 'sans-serif'],
+          },
+          colors: {
+            bxDark: '#050810',
+            bxCard: '#0D1424',
+            bxBorder: '#1E293B',
+            bxCyan: '#00E5FF',
+            bxAmber: '#F59E0B',
+            bxRed: '#EF4444',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #050810;
+      color: #F8FAFC;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .font-display { font-family: 'Rajdhani', sans-serif; }
+    @keyframes scanLine {
+      0% { top: 6%; opacity: 0.25; }
+      50% { top: 90%; opacity: 1; }
+      100% { top: 6%; opacity: 0.25; }
+    }
+    .animate-scanline {
+      animation: scanLine 2.1s ease-in-out infinite;
+    }
+    .glass {
+      background: rgba(13, 20, 36, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-track { background: #050810; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans selection:bg-cyan-500/30">
+
+  <!-- TOP HEADER -->
+  <header class="sticky top-0 z-40 glass border-b border-slate-800/90 px-4 py-3">
+    <div class="max-w-md mx-auto flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400 via-blue-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-cyan-500/20">
+          <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 3v4M12 17v4M3 12h4M17 12h4" />
+            <path d="M7.5 7.5l9 9M16.5 7.5l-9 9" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-display font-bold text-xl tracking-wide leading-none text-white">
+            BEYBLADE <span class="text-cyan-400">X</span> <span class="text-xs font-sans font-bold px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 ml-1">v2</span>
+          </h1>
+          <p class="text-[10px] font-semibold tracking-wider text-slate-400 uppercase mt-0.5">AI Vision Scanner & Trainer</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <span id="headerTrainingBadge" class="inline-flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">
+          <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 18v-5.25m0 0a6.01 6.01 0 001.5-.189m-1.5.189a6.01 6.01 0 01-1.5-.189m3.75 7.478a12.06 12.06 0 01-4.5 0m3.75 2.383a14.406 14.406 0 01-3 0M14.25 18v-.192c0-.983.658-1.823 1.508-2.316a7.5 7.5 0 10-7.517 0c.85.493 1.509 1.333 1.509 2.316V18" />
+          </svg>
+          <span id="headerTrainCount">0</span> regole
+        </span>
+        <button id="openSettingsBtn" type="button" aria-label="Impostazioni API" class="relative p-2 rounded-xl bg-slate-900 border border-slate-700/90 text-slate-200 hover:text-cyan-400 hover:border-cyan-500/50 active:scale-95 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+          <span id="apiKeyStatusDot" class="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-rose-500 border-2 border-slate-950"></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- API SETTINGS MODAL -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-slate-900 border border-slate-700 rounded-3xl p-5 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <h3 class="font-display font-bold text-2xl text-white leading-none">Impostazioni API</h3>
+          <p class="text-[11px] text-slate-400 mt-1">Necessario quando apri il file da Drive, Chrome o Brave</p>
+        </div>
+        <button id="closeSettingsBtn" type="button" class="p-1.5 rounded-lg bg-slate-800 text-slate-400 hover:text-white transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- API Key Input -->
+      <div class="space-y-1.5">
+        <div class="flex items-center justify-between">
+          <label for="modalApiKeyInput" class="text-[11px] font-bold uppercase text-slate-300">Chiave API Gemini</label>
+          <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-[11px] font-semibold text-cyan-400 hover:underline">
+            Ottieni chiave gratis ↗
+          </a>
+        </div>
+        <div class="relative flex items-center">
+          <input id="modalApiKeyInput" type="password" placeholder="AIzaSy..." class="w-full bg-slate-950 border border-slate-700 rounded-xl pl-3 pr-16 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
+          <button id="toggleApiKeyVisBtn" type="button" class="absolute right-2 px-2 py-1 rounded-lg bg-slate-800 text-[10px] font-bold text-slate-300 hover:text-white transition">
+            Mostra
+          </button>
+        </div>
+        <p class="text-[10px] text-slate-400 leading-relaxed">
+          La chiave viene salvata solo sul tuo dispositivo (<code class="text-cyan-300">localStorage</code>) e mai inviata altrove se non alle API Google Gemini.
+        </p>
+      </div>
+
+      <!-- Model Selector -->
+      <div class="space-y-1.5">
+        <label for="modalModelSelect" class="block text-[11px] font-bold uppercase text-slate-300">Modello Gemini</label>
+        <select id="modalModelSelect" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-white font-semibold focus:outline-none focus:border-cyan-400">
+          <option value="gemini-2.5-flash">gemini-2.5-flash (Predefinito · Più compatibile)</option>
+          <option value="gemini-2.0-flash">gemini-2.0-flash (Alternativa veloce)</option>
+          <option value="gemini-3-flash-preview">gemini-3-flash-preview (Opzionale · Preview)</option>
+        </select>
+      </div>
+
+      <!-- Test Connection Status -->
+      <div id="apiTestResult" class="hidden rounded-xl p-3 text-xs border leading-relaxed"></div>
+
+      <!-- Actions -->
+      <div class="space-y-2 pt-1">
+        <button id="testApiBtn" type="button" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-cyan-500/40 text-cyan-300 text-xs font-bold active:scale-[0.98] transition flex items-center justify-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" />
+          </svg>
+          Testa Connessione API
+        </button>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="clearApiKeyBtn" type="button" class="py-2.5 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-400 text-xs font-bold active:scale-95 transition">
+            Cancella Chiave
+          </button>
+          <button id="saveApiSettingsBtn" type="button" class="py-2.5 rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 text-slate-950 text-xs font-bold active:scale-95 transition">
+            Salva Impostazioni
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN CONTAINER -->
+  <main class="flex-1 w-full max-w-md mx-auto px-4 pt-4 pb-28">
+
+    <!-- NOTIFICATION TOAST (NO alert/confirm) -->
+    <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-sm pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-2">
+      <div id="toastInner" class="rounded-xl px-4 py-3 text-xs font-semibold shadow-2xl border flex items-center gap-2"></div>
+    </div>
+
+    <!-- CUSTOM CONFIRM MODAL (NO alert/confirm) -->
+    <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="w-full max-w-xs bg-slate-900 border border-slate-700 rounded-3xl p-5 shadow-2xl space-y-4">
+        <div>
+          <h3 id="confirmTitle" class="font-display font-bold text-xl text-white">Conferma</h3>
+          <p id="confirmMessage" class="text-xs text-slate-300 mt-1.5 leading-relaxed"></p>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="confirmCancelBtn" type="button" class="py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-slate-300 text-xs font-bold active:scale-95 transition">
+            Annulla
+          </button>
+          <button id="confirmOkBtn" type="button" class="py-2.5 rounded-xl bg-rose-500 text-white text-xs font-bold active:scale-95 transition">
+            Conferma
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 1: SCANNER ==================== -->
+    <section id="tab-scanner" class="space-y-4">
+      <!-- Smart API Key Warning Banner (shown outside Canvas if no key is saved) -->
+      <div id="apiWarningBanner" class="hidden bg-amber-500/10 border border-amber-500/40 rounded-2xl p-3 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <p class="text-xs font-bold text-amber-300">Chiave API non configurata</p>
+          <p id="apiWarningText" class="text-[10px] text-slate-300 leading-snug mt-0.5">Su Chrome/Brave/Drive serve una chiave personale di Google AI Studio per evitare errori 403.</p>
+        </div>
+        <button id="bannerOpenSettingsBtn" type="button" class="shrink-0 px-3 py-2 rounded-xl bg-amber-400 text-slate-950 text-[11px] font-bold active:scale-95 transition">
+          Inserisci Chiave
+        </button>
+      </div>
+
+      <!-- Inline Error Alert with Settings Button (shown on HTTP 400/401/403/404) -->
+      <div id="scanErrorAlert" class="hidden bg-rose-950/80 border border-rose-500/50 rounded-2xl p-3.5 space-y-2.5">
+        <div class="flex items-start justify-between gap-2">
+          <p id="scanErrorTitle" class="text-xs font-bold text-rose-300">Errore API</p>
+          <button id="closeScanErrorBtn" type="button" class="text-rose-400 hover:text-white text-xs font-bold">✕</button>
+        </div>
+        <p id="scanErrorDesc" class="text-[11px] text-rose-100/90 leading-relaxed"></p>
+        <button id="errorOpenSettingsBtn" type="button" class="w-full py-2 rounded-xl bg-amber-400 text-slate-950 text-xs font-bold active:scale-95 transition">
+          Inserisci Chiave API
+        </button>
+      </div>
+
+      <!-- Scan Mode Pills -->
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-1 grid grid-cols-4 gap-1">
+        <button data-mode="Montato" class="mode-btn py-2 px-1 rounded-xl text-[11px] font-bold transition-all bg-cyan-400 text-slate-950 shadow">
+          Montato (3)
+        </button>
+        <button data-mode="Blade" class="mode-btn py-2 px-1 rounded-xl text-[11px] font-bold transition-all text-slate-400 hover:text-white">
+          Blade
+        </button>
+        <button data-mode="Ratchet" class="mode-btn py-2 px-1 rounded-xl text-[11px] font-bold transition-all text-slate-400 hover:text-white">
+          Ratchet
+        </button>
+        <button data-mode="Bit" class="mode-btn py-2 px-1 rounded-xl text-[11px] font-bold transition-all text-slate-400 hover:text-white">
+          Bit
+        </button>
+      </div>
+
+      <!-- 3-Photo Guided Slots (Only visible in Montato mode) -->
+      <div id="multiAngleStrip" class="grid grid-cols-3 gap-2">
+        <button type="button" data-slot="0" class="angle-slot-btn relative rounded-2xl border-2 border-cyan-400 bg-slate-900/90 p-2 text-left transition active:scale-95 overflow-hidden">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-[9px] font-bold uppercase text-cyan-300">1. Top Lama</span>
+            <span id="slotCheck0" class="hidden w-3.5 h-3.5 rounded-full bg-emerald-400 text-slate-950 flex items-center justify-center text-[9px] font-bold">✓</span>
+          </div>
+          <div class="w-full h-12 rounded-lg bg-slate-950 border border-slate-800 overflow-hidden flex items-center justify-center">
+            <img id="slotThumb0" class="hidden w-full h-full object-cover" alt="Top Lama" />
+            <span id="slotPlaceholder0" class="text-[9px] text-slate-500 font-semibold text-center px-1">Dall'alto</span>
+          </div>
+        </button>
+
+        <button type="button" data-slot="1" class="angle-slot-btn relative rounded-2xl border border-slate-800 bg-slate-900/90 p-2 text-left transition active:scale-95 overflow-hidden">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-[9px] font-bold uppercase text-slate-300">2. Fianco</span>
+            <span id="slotCheck1" class="hidden w-3.5 h-3.5 rounded-full bg-emerald-400 text-slate-950 flex items-center justify-center text-[9px] font-bold">✓</span>
+          </div>
+          <div class="w-full h-12 rounded-lg bg-slate-950 border border-slate-800 overflow-hidden flex items-center justify-center">
+            <img id="slotThumb1" class="hidden w-full h-full object-cover" alt="Di fianco" />
+            <span id="slotPlaceholder1" class="text-[9px] text-slate-500 font-semibold text-center px-1">Profilo</span>
+          </div>
+        </button>
+
+        <button type="button" data-slot="2" class="angle-slot-btn relative rounded-2xl border border-slate-800 bg-slate-900/90 p-2 text-left transition active:scale-95 overflow-hidden">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-[9px] font-bold uppercase text-slate-300">3. Obliqua</span>
+            <span id="slotCheck2" class="hidden w-3.5 h-3.5 rounded-full bg-emerald-400 text-slate-950 flex items-center justify-center text-[9px] font-bold">✓</span>
+          </div>
+          <div class="w-full h-12 rounded-lg bg-slate-950 border border-slate-800 overflow-hidden flex items-center justify-center">
+            <img id="slotThumb2" class="hidden w-full h-full object-cover" alt="Obliqua" />
+            <span id="slotPlaceholder2" class="text-[9px] text-slate-500 font-semibold text-center px-1">Controllo</span>
+          </div>
+        </button>
+      </div>
+
+      <!-- Camera / Preview Viewport -->
+      <div class="relative w-full aspect-[4/3] sm:aspect-square bg-slate-950 rounded-3xl overflow-hidden border-2 border-slate-800 shadow-2xl flex items-center justify-center">
+        <!-- Idle Placeholder -->
+        <div id="viewportPlaceholder" class="text-center p-6 space-y-2.5">
+          <div class="w-16 h-16 mx-auto rounded-2xl bg-slate-900 border border-slate-700/80 flex items-center justify-center text-cyan-400">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0z" />
+            </svg>
+          </div>
+          <p class="font-display font-bold text-lg text-white">Pronto alla Scansione</p>
+          <p class="text-[11px] text-slate-400">Usa la fotocamera posteriore o carica una foto chiara del pezzo</p>
+        </div>
+
+        <!-- Live Video -->
+        <video id="cameraVideo" class="hidden w-full h-full object-cover" autoplay playsinline muted></video>
+        <!-- Captured Image Preview -->
+        <img id="previewImage" class="hidden w-full h-full object-contain bg-slate-950" alt="Anteprima Beyblade" />
+        <canvas id="captureCanvas" class="hidden"></canvas>
+
+        <!-- Reticle Overlay -->
+        <div class="pointer-events-none absolute inset-0 flex items-center justify-center">
+          <div class="relative w-56 h-56 sm:w-64 sm:h-64">
+            <div class="absolute top-0 left-0 w-7 h-7 border-t-4 border-l-4 border-cyan-400 rounded-tl-xl"></div>
+            <div class="absolute top-0 right-0 w-7 h-7 border-t-4 border-r-4 border-cyan-400 rounded-tr-xl"></div>
+            <div class="absolute bottom-0 left-0 w-7 h-7 border-b-4 border-l-4 border-cyan-400 rounded-bl-xl"></div>
+            <div class="absolute bottom-0 right-0 w-7 h-7 border-b-4 border-r-4 border-cyan-400 rounded-br-xl"></div>
+            <div class="absolute inset-8 rounded-full border border-dashed border-cyan-400/50"></div>
+            <div id="scanLine" class="hidden absolute left-2 right-2 h-0.5 bg-gradient-to-r from-transparent via-cyan-400 to-transparent shadow-[0_0_12px_#00E5FF] animate-scanline"></div>
+          </div>
+        </div>
+
+        <!-- Live Camera Controls -->
+        <div id="liveCameraControls" class="hidden absolute top-3 right-3 flex items-center gap-2">
+          <button id="switchCameraBtn" type="button" class="p-2.5 rounded-full bg-slate-900/85 border border-slate-700 text-white active:scale-95 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+            </svg>
+          </button>
+          <button id="closeCameraBtn" type="button" class="p-2.5 rounded-full bg-rose-500/85 border border-rose-400/50 text-white active:scale-95 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Loading Overlay -->
+        <div id="loadingOverlay" class="hidden absolute inset-0 bg-slate-950/85 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center z-20">
+          <div class="w-12 h-12 rounded-full border-4 border-cyan-500/30 border-t-cyan-400 animate-spin mb-3"></div>
+          <p class="font-display font-bold text-lg text-cyan-300 tracking-wide">ANALISI AI IN CORSO...</p>
+          <p id="loadingSubtext" class="text-[11px] text-slate-300 mt-1">Confronto con database completo e memoria di addestramento</p>
+        </div>
+
+        <!-- Bottom Status Badge -->
+        <div class="absolute bottom-3 left-3 flex items-center gap-1.5">
+          <span class="px-2.5 py-1 rounded-lg bg-slate-900/90 border border-slate-700/80 text-[10px] font-bold text-cyan-300">
+            Modalità: <span id="currentModeLabel">Montato</span>
+          </span>
+          <span id="activeMemoryChip" class="hidden px-2 py-1 rounded-lg bg-amber-500/20 border border-amber-500/40 text-[10px] font-bold text-amber-300">
+            Memoria attiva
+          </span>
+        </div>
+      </div>
+
+      <!-- Capture Actions -->
+      <div id="captureActions" class="grid grid-cols-2 gap-3">
+        <button id="openCameraBtn" type="button" class="flex items-center justify-center gap-2 py-3.5 px-4 rounded-2xl bg-gradient-to-r from-cyan-400 to-blue-500 text-slate-950 font-bold text-sm shadow-lg shadow-cyan-500/20 active:scale-[0.98] transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z" />
+          </svg>
+          Fotocamera
+        </button>
+
+        <button id="shutterBtn" type="button" class="hidden flex items-center justify-center gap-2 py-3.5 px-4 rounded-2xl bg-emerald-400 text-slate-950 font-bold text-sm shadow-lg shadow-emerald-500/25 active:scale-[0.98] transition">
+          <span class="w-4 h-4 rounded-full border-2 border-slate-950 bg-white"></span>
+          Scatta Foto
+        </button>
+
+        <label class="flex items-center justify-center gap-2 py-3.5 px-4 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-semibold text-sm cursor-pointer active:scale-[0.98] transition">
+          <svg class="w-5 h-5 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+          </svg>
+          Galleria / File
+          <input id="fileInput" type="file" accept="image/*" capture="environment" class="hidden" />
+        </label>
+      </div>
+
+      <!-- Analyze Bar -->
+      <div id="analyzeBar" class="hidden flex items-center gap-2.5">
+        <button id="retakeBtn" type="button" class="py-3.5 px-4 rounded-2xl bg-slate-800 border border-slate-700 text-slate-200 font-semibold text-sm active:scale-95 transition">
+          Cambia
+        </button>
+        <button id="analyzeBtn" type="button" class="flex-1 py-3.5 px-4 rounded-2xl bg-gradient-to-r from-cyan-400 via-blue-500 to-indigo-500 text-white font-display font-bold text-lg tracking-wider shadow-lg shadow-cyan-500/30 active:scale-[0.98] transition flex items-center justify-center gap-2">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" />
+          </svg>
+          ANALIZZA CON AI
+        </button>
+      </div>
+
+      <!-- SCAN RESULT CARD -->
+      <div id="resultContainer" class="hidden space-y-4 pt-1">
+        <!-- Main Summary -->
+        <div class="bg-slate-900/95 border border-slate-800 rounded-3xl p-4 shadow-xl space-y-3.5">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span id="resLineBadge" class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-800 border border-slate-700 text-cyan-300">BX</span>
+                <span id="resTypeBadge" class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase">ATK</span>
+                <span id="resConfidence" class="text-[11px] font-semibold text-slate-400">Conf: --%</span>
+              </div>
+              <h2 id="resComboName" class="font-display font-bold text-2xl text-white mt-1 leading-tight truncate">--</h2>
+            </div>
+            <div class="text-right shrink-0 bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5">
+              <p class="text-[9px] text-slate-400 uppercase font-bold">Peso Stim.</p>
+              <p id="resWeight" class="font-display font-bold text-xl text-cyan-400">-- g</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-2">
+              <p class="text-[9px] uppercase font-bold text-slate-400">Blade</p>
+              <p id="resBladeShort" class="text-xs font-bold text-white truncate mt-0.5">--</p>
+            </div>
+            <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-2">
+              <p class="text-[9px] uppercase font-bold text-slate-400">Ratchet</p>
+              <p id="resRatchetShort" class="text-xs font-bold text-white truncate mt-0.5">--</p>
+            </div>
+            <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-2">
+              <p class="text-[9px] uppercase font-bold text-slate-400">Bit</p>
+              <p id="resBitShort" class="text-xs font-bold text-white truncate mt-0.5">--</p>
+            </div>
+          </div>
+
+          <div class="bg-slate-950/60 border border-slate-800/90 rounded-2xl p-3 space-y-1">
+            <p class="text-[10px] uppercase font-bold tracking-wider text-cyan-400">Ragionamento AI & Dettagli Visivi</p>
+            <p id="resReasoning" class="text-xs text-slate-300 leading-relaxed">--</p>
+            <p id="resFeatures" class="text-[11px] text-slate-400 italic pt-1"></p>
+          </div>
+
+          <!-- Stats Summary & Radar Chart -->
+          <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-3.5 space-y-3">
+            <div class="flex items-center justify-between">
+              <p class="text-[10px] uppercase font-bold tracking-wider text-cyan-400">Riepilogo Statistiche & Grafico</p>
+              <span id="resStatsBadge" class="text-[10px] font-bold text-slate-400">Stimato</span>
+            </div>
+            <div class="flex items-center justify-center">
+              <svg id="statsRadarSvg" viewBox="0 0 220 190" class="w-48 h-40 overflow-visible"></svg>
+            </div>
+            <div class="space-y-2">
+              <div>
+                <div class="flex justify-between text-[11px] font-bold mb-0.5"><span class="text-orange-400">ATTACCO (ATK)</span><span id="barAtkVal" class="text-white">0</span></div>
+                <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden"><div id="barAtkFill" class="h-full bg-gradient-to-r from-red-500 to-orange-400 rounded-full transition-all duration-500" style="width:0%"></div></div>
+              </div>
+              <div>
+                <div class="flex justify-between text-[11px] font-bold mb-0.5"><span class="text-emerald-400">DIFESA (DEF)</span><span id="barDefVal" class="text-white">0</span></div>
+                <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden"><div id="barDefFill" class="h-full bg-gradient-to-r from-emerald-600 to-emerald-400 rounded-full transition-all duration-500" style="width:0%"></div></div>
+              </div>
+              <div>
+                <div class="flex justify-between text-[11px] font-bold mb-0.5"><span class="text-cyan-400">STAMINA (STA)</span><span id="barStaVal" class="text-white">0</span></div>
+                <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden"><div id="barStaFill" class="h-full bg-gradient-to-r from-blue-600 to-cyan-400 rounded-full transition-all duration-500" style="width:0%"></div></div>
+              </div>
+              <div>
+                <div class="flex justify-between text-[11px] font-bold mb-0.5"><span class="text-purple-400">RESISTENZA BURST</span><span id="barBurstVal" class="text-white">0</span></div>
+                <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden"><div id="barBurstFill" class="h-full bg-gradient-to-r from-purple-600 to-amber-400 rounded-full transition-all duration-500" style="width:0%"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- BUILT-IN TEACHING / CORRECTION SECTION -->
+        <div class="bg-gradient-to-b from-slate-900 to-slate-950 border-2 border-amber-500/40 rounded-3xl p-4 shadow-xl space-y-3.5">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <div class="w-7 h-7 rounded-lg bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4.26 10.147a60.436 60.436 0 00-.491 6.347A48.627 48.627 0 0112 20.904a48.627 48.627 0 018.232-4.41 60.46 60.46 0 00-.491-6.347m-15.482 0a50.57 50.57 0 00-2.658-.813A59.905 59.905 0 0112 3.493a59.902 59.902 0 0110.399 5.84c-.896.248-1.783.52-2.658.814m-15.482 0A50.697 50.697 0 0112 13.489a50.702 50.702 0 017.74-3.342" />
+                </svg>
+              </div>
+              <div>
+                <h3 class="font-display font-bold text-lg text-amber-300 leading-none">Correggi & Insegna all'IA</h3>
+                <p class="text-[10px] text-slate-400 mt-0.5">Se la scansione è errata, salvala per migliorare le prossime</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-2.5">
+            <div>
+              <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Blade Corretta</label>
+              <select id="teachBlade" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white font-semibold focus:outline-none focus:border-amber-400"></select>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Ratchet Corretto</label>
+                <select id="teachRatchet" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white font-semibold focus:outline-none focus:border-amber-400"></select>
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Bit Corretto</label>
+                <select id="teachBit" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white font-semibold focus:outline-none focus:border-amber-400"></select>
+              </div>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Nota visiva per non sbagliare più (opzionale)</label>
+              <textarea id="teachNote" rows="2" placeholder="Es: ha ingranaggi laterali sulla punta sferica, a differenza di Needle che è liscia e appuntita" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400"></textarea>
+            </div>
+            <button id="saveCorrectionBtn" type="button" class="w-full py-3 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-display font-bold text-base tracking-wide shadow-lg shadow-amber-500/20 active:scale-[0.98] transition flex items-center justify-center gap-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+              </svg>
+              Salva Correzione & Addestra IA
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: DATABASE ==================== -->
+    <section id="tab-database" class="hidden space-y-4">
+      <div>
+        <h2 class="font-display font-bold text-2xl text-white">Database Beyblade X</h2>
+        <p id="dbCountSummary" class="text-xs text-slate-400">Archivio locale completo per il riconoscimento AI</p>
+      </div>
+
+      <!-- Filter Pills -->
+      <div class="grid grid-cols-3 gap-1.5 bg-slate-900 border border-slate-800 rounded-2xl p-1">
+        <button data-dbcat="blades" class="db-cat-btn py-2 rounded-xl text-xs font-bold bg-cyan-400 text-slate-950 transition">Blades</button>
+        <button data-dbcat="ratchets" class="db-cat-btn py-2 rounded-xl text-xs font-bold text-slate-400 hover:text-white transition">Ratchets</button>
+        <button data-dbcat="bits" class="db-cat-btn py-2 rounded-xl text-xs font-bold text-slate-400 hover:text-white transition">Bits</button>
+      </div>
+
+      <!-- Search -->
+      <div class="relative">
+        <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+        </svg>
+        <input id="dbSearchInput" type="text" placeholder="Cerca per nome, codice, linea o tipo..." class="w-full bg-slate-900 border border-slate-800 rounded-2xl pl-10 pr-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
+      </div>
+
+      <div id="dbList" class="space-y-2.5"></div>
+    </section>
+
+    <!-- ==================== TAB 3: ADDESTRAMENTO IA ==================== -->
+    <section id="tab-training" class="hidden space-y-4">
+      <div class="flex items-start justify-between">
+        <div>
+          <h2 class="font-display font-bold text-2xl text-amber-300">Addestramento IA</h2>
+          <p class="text-xs text-slate-400">Memoria In-Context & Few-Shot sul dispositivo</p>
+        </div>
+        <div class="bg-amber-500/15 border border-amber-500/30 rounded-xl px-3 py-1.5 text-center">
+          <p id="trainTotalCount" class="font-display font-bold text-xl text-amber-300 leading-none">0</p>
+          <p class="text-[9px] uppercase font-bold text-amber-200/80">Esempi</p>
+        </div>
+      </div>
+
+      <!-- Export / Import / Reset Controls -->
+      <div class="grid grid-cols-3 gap-2">
+        <button id="exportTrainBtn" type="button" class="py-2.5 px-2 rounded-xl bg-slate-800 border border-slate-700 text-[11px] font-bold text-cyan-300 active:scale-95 transition">
+          Esporta JSON
+        </button>
+        <label class="py-2.5 px-2 rounded-xl bg-slate-800 border border-slate-700 text-[11px] font-bold text-emerald-300 text-center cursor-pointer active:scale-95 transition">
+          Importa JSON
+          <input id="importTrainInput" type="file" accept=".json,application/json" class="hidden" />
+        </label>
+        <button id="resetTrainBtn" type="button" class="py-2.5 px-2 rounded-xl bg-rose-500/15 border border-rose-500/30 text-[11px] font-bold text-rose-400 active:scale-95 transition">
+          Azzera IA
+        </button>
+      </div>
+
+      <!-- Add Manual Text-Only Rule -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 space-y-2.5">
+        <p class="text-xs font-bold text-white uppercase tracking-wide">Aggiungi Regola Testuale Manuale</p>
+        <div class="grid grid-cols-2 gap-2">
+          <select id="manualRuleMode" class="bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-white font-semibold">
+            <option value="Bit">Modalità: Bit</option>
+            <option value="Blade">Modalità: Blade</option>
+            <option value="Ratchet">Modalità: Ratchet</option>
+            <option value="Montato">Modalità: Montato</option>
+          </select>
+          <input id="manualRuleWrong" type="text" placeholder="Se sembra... (es. Needle)" class="bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-white placeholder-slate-500" />
+        </div>
+        <input id="manualRuleRight" type="text" placeholder="In realtà è... (es. Gear Ball)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500" />
+        <textarea id="manualRuleNote" rows="2" placeholder="Dettaglio visivo distintivo..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500"></textarea>
+        <button id="addManualRuleBtn" type="button" class="w-full py-2.5 rounded-xl bg-amber-400 text-slate-950 font-bold text-xs active:scale-95 transition">
+          + Aggiungi Regola alla Memoria
+        </button>
+      </div>
+
+      <!-- Saved Training Examples List -->
+      <div class="space-y-2.5">
+        <p class="text-[11px] font-bold uppercase text-slate-400 tracking-wider">Regole & Esempi Visivi Salvati</p>
+        <div id="trainingList" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: STORICO ==================== -->
+    <section id="tab-history" class="hidden space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="font-display font-bold text-2xl text-white">Storico Scansioni</h2>
+          <p class="text-xs text-slate-400">Tocca una scansione per riaprirla o correggerla</p>
+        </div>
+        <button id="clearHistoryBtn" type="button" class="px-3 py-2 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-400 text-xs font-semibold active:scale-95 transition">
+          Svuota
+        </button>
+      </div>
+      <div id="historyList" class="space-y-2.5"></div>
+    </section>
+
+    <!-- ==================== TAB 5: TEST & LOG ==================== -->
+    <section id="tab-diagnostics" class="hidden space-y-4">
+      <div>
+        <h2 class="font-display font-bold text-2xl text-white">Test & Diagnostica</h2>
+        <p class="text-xs text-slate-400">Telemetria dell'ultima chiamata Gemini Vision</p>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3">
+          <p class="text-[10px] uppercase font-bold text-slate-400">Risoluzione Foto</p>
+          <p id="diagResolution" class="font-display font-bold text-xl text-cyan-400 mt-0.5">--</p>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3">
+          <p class="text-[10px] uppercase font-bold text-slate-400">Latenza API</p>
+          <p id="diagLatency" class="font-display font-bold text-xl text-emerald-400 mt-0.5">-- ms</p>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3">
+          <p class="text-[10px] uppercase font-bold text-slate-400">Stato HTTP</p>
+          <p id="diagHttpStatus" class="font-display font-bold text-xl text-slate-200 mt-0.5">--</p>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3">
+          <p class="text-[10px] uppercase font-bold text-slate-400">Regole / Few-Shot</p>
+          <p class="font-display font-bold text-xl text-amber-400 mt-0.5"><span id="diagRulesCount">0</span> / <span id="diagFewShotCount" class="text-purple-400">0</span></p>
+        </div>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 space-y-1.5">
+        <div class="flex items-center justify-between text-xs">
+          <span class="font-bold text-slate-400 uppercase">Dimensione Payload Stimata</span>
+          <span id="diagPayloadSize" class="font-display font-bold text-base text-white">-- KB</span>
+        </div>
+        <div class="flex items-center justify-between text-xs">
+          <span class="font-bold text-slate-400 uppercase">Modello Attivo</span>
+          <span id="diagActiveModel" class="font-mono text-[11px] text-cyan-300">gemini-2.5-flash</span>
+        </div>
+      </div>
+
+      <!-- Quick API Settings Shortcut -->
+      <button id="diagOpenSettingsBtn" type="button" class="w-full py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-cyan-500/40 text-cyan-300 text-xs font-bold active:scale-[0.98] transition flex items-center justify-center gap-2">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 5.25a3 3 0 013 3m3 0a6 6 0 01-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.818c0-.597.237-1.17.659-1.591l6.499-6.499c.404-.404.527-1 .43-1.563A6 6 0 1121.75 8.25z" />
+        </svg>
+        Configura / Testa Chiave API Gemini
+      </button>
+
+      <!-- Raw JSON Output -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 space-y-2">
+        <div class="flex items-center justify-between">
+          <p class="text-xs font-bold text-slate-300 uppercase">JSON Grezzo Risposta AI</p>
+          <button id="copyJsonBtn" type="button" class="text-[11px] font-semibold text-cyan-400 px-2.5 py-1 rounded-lg bg-slate-800 active:scale-95 transition">
+            Copia
+          </button>
+        </div>
+        <pre id="diagRawJson" class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-[11px] text-emerald-300 overflow-x-auto max-h-72 leading-relaxed">{}</pre>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FIXED BOTTOM NAVIGATION (5 tabs) -->
+  <nav class="fixed bottom-0 inset-x-0 z-40 glass border-t border-slate-800/90 px-2 py-2">
+    <div class="max-w-md mx-auto grid grid-cols-5 gap-1">
+      <button data-tab="scanner" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-cyan-400 bg-cyan-500/10 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 013.75 9.375v-4.5zM3.75 14.625c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5a1.125 1.125 0 01-1.125-1.125v-4.5zM13.5 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 0113.5 9.375v-4.5z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 14.625c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5a1.125 1.125 0 01-1.125-1.125v-4.5z" />
+        </svg>
+        <span class="text-[9px] font-bold mt-0.5">Scanner</span>
+      </button>
+      <button data-tab="database" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 hover:text-white transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 6.375c0 2.278-3.694 4.125-8.25 4.125S3.75 8.653 3.75 6.375m16.5 0c0-2.278-3.694-4.125-8.25-4.125S3.75 4.097 3.75 6.375m16.5 0v11.25c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125V6.375m16.5 0v3.75m-16.5-3.75v3.75m16.5 0v3.75C20.25 16.153 16.556 18 12 18s-8.25-1.847-8.25-4.125v-3.75m16.5 0c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125" />
+        </svg>
+        <span class="text-[9px] font-bold mt-0.5">Database</span>
+      </button>
+      <button data-tab="training" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 hover:text-white transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 18v-5.25m0 0a6.01 6.01 0 001.5-.189m-1.5.189a6.01 6.01 0 01-1.5-.189m3.75 7.478a12.06 12.06 0 01-4.5 0m3.75 2.383a14.406 14.406 0 01-3 0M14.25 18v-.192c0-.983.658-1.823 1.508-2.316a7.5 7.5 0 10-7.517 0c.85.493 1.509 1.333 1.509 2.316V18" />
+        </svg>
+        <span class="text-[9px] font-bold mt-0.5">Addestra</span>
+      </button>
+      <button data-tab="history" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 hover:text-white transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <span class="text-[9px] font-bold mt-0.5">Storico</span>
+      </button>
+      <button data-tab="diagnostics" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 hover:text-white transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 6.75L22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3l-4.5 16.5" />
+        </svg>
+        <span class="text-[9px] font-bold mt-0.5">Log</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    /**
+     * =========================================================
+     * 1. COMPLETE EMBEDDED BEYBLADE X DATABASE (BX / UX / CX / COLLAB)
+     * =========================================================
+     */
+    const BX_DB = {
+      blades: [
+        // BX Line
+        { name: "DranSword", line: "BX", type: "ATK", weight: 35.1, visual: "3 lame ricurve blu/argento da attacco rapido, drago centrale" },
+        { name: "HellsScythe", line: "BX", type: "BAL", weight: 33.1, visual: "4 lame a falce rosso/argento simmetriche, profilo arrotondato" },
+        { name: "WizardArrow", line: "BX", type: "STA", weight: 32.1, visual: "2 grandi archi gialli lisci molto arrotondati per stamina" },
+        { name: "KnightShield", line: "BX", type: "DEF", weight: 32.6, visual: "3 sezioni compatte a scudo verde, bordo difensivo spesso" },
+        { name: "KnightLance", line: "BX", type: "DEF", weight: 32.2, visual: "3 punte a lancia verde smeraldo rivolte verso l'esterno" },
+        { name: "SharkEdge", line: "BX", type: "ATK", weight: 34.4, visual: "2 lame basse affilate a pinna viola/nero, profilo uppercut aggressivo" },
+        { name: "LeonClaw", line: "BX", type: "BAL", weight: 31.4, visual: "5 punti di contatto gialli/oro a criniera con bordi arrotondati" },
+        { name: "ViperTail", line: "BX", type: "STA", weight: 34.3, visual: "3 lame ondulate a coda di serpente rosso/oro per smash verso il basso" },
+        { name: "RhinoHorn", line: "BX", type: "DEF", weight: 32.8, visual: "Corpo circolare molto piccolo e compatto grigio/rosso con piccole corna" },
+        { name: "DranDagger", line: "BX", type: "ATK", weight: 34.9, visual: "6 piccole lame blu a pugnale per raffiche multiple" },
+        { name: "HellsChain", line: "BX", type: "BAL", weight: 32.9, visual: "5 sezioni a catena intrecciata rosso/nero, forma quasi circolare" },
+        { name: "PhoenixWing", line: "BX", type: "ATK", weight: 38.2, visual: "3 grandi ali spesse verniciate rosso metallizzato (vernice che si scheggia)" },
+        { name: "WyvernGale", line: "BX", type: "STA", weight: 31.5, visual: "4 ali aerodinamiche verdi/azzurre molto lisce e sottili" },
+        { name: "UnicornSting", line: "BX", type: "BAL", weight: 33.6, visual: "Metà liscia (stamina) e metà frastagliata (attacco), tema unicorno rosso/bianco" },
+        { name: "SphinxCowl", line: "BX", type: "DEF", weight: 32.7, visual: "9 piccole sporgenze regolari stile cappuccio/sfinge blu o nero" },
+        { name: "TyrannoBeat", line: "BX", type: "ATK", weight: 37.1, visual: "Profilo irregolare a 4 punte spesse verde/rosso o nero/giallo, molto pesante" },
+        { name: "WeissTiger", line: "BX", type: "BAL", weight: 34.6, visual: "3 grandi sezioni bianche/blu con bordi misti liscio/aggressivo" },
+        { name: "CobaltDragoon", line: "BX", type: "ATK", weight: 37.9, visual: "4 lame lunghe blu scuro, rotazione SINISTRA (Left-spin)" },
+        { name: "BlackShell", line: "BX", type: "DEF", weight: 32.5, visual: "4 sezioni compatte a guscio di tartaruga nero/verde" },
+        { name: "PhoenixRudder", line: "BX", type: "STA", weight: 34.5, visual: "3 ali lisce e inclinate arancio/nero orientate alla stamina" },
+        { name: "WhaleWave", line: "BX", type: "BAL", weight: 38.0, visual: "3 grandi onde massicce blu/bianco con peso elevato per smash" },
+        { name: "CrimsonGaruda", line: "BX", type: "BAL", weight: 35.2, visual: "Profilo affusolato rosso cremisi a 4 punte aerodinamiche" },
+        { name: "CobaltDrake", line: "BX", type: "ATK", weight: 38.1, visual: "4 lame spesse verniciate blu cobalto lucido/rosso" },
+        { name: "ShelterDrake", line: "BX", type: "BAL", weight: 33.2, visual: "Profilo piatto e basso con 3 lame arrotondate" },
+        { name: "CoilOrochi", line: "BX", type: "BAL", weight: 32.8, visual: "Corpo sinuoso con motivo a serpente intrecciato" },
+        // UX Line (Unique Line - metal outward, resin hooks)
+        { name: "DranBuster", line: "UX", type: "ATK", weight: 36.8, visual: "UX: 1 gigantesca lama a spadone asimmetrica blu/argento, ganci in plastica" },
+        { name: "HellsHammer", line: "UX", type: "BAL", weight: 33.5, visual: "UX: 3 lame larghe piatte a martello rosso/argento per smash" },
+        { name: "WizardRod", line: "UX", type: "STA", weight: 35.5, visual: "UX: disco larghissimo e perfettamente rotondo giallo con metallo all'esterno" },
+        { name: "ShinobiShadow", line: "UX", type: "DEF", weight: 28.4, visual: "UX: forma rotonda minuscola e leggerissima grigio/viola" },
+        { name: "LeonCrest", line: "UX", type: "DEF", weight: 35.0, visual: "UX: bordo esterno spessissimo in plastica/metallo oro e nero difensivo" },
+        { name: "SilverWolf", line: "UX", type: "STA", weight: 36.7, visual: "UX: disco argento/bianco con anello free-spin trasparente attorno" },
+        { name: "SamuraiSaber", line: "UX", type: "ATK", weight: 36.6, visual: "UX: 2 piccole lame esterne retrattili che spuntano ad alta velocità, viola/argento" },
+        { name: "KnightMail", line: "UX", type: "DEF", weight: 36.5, visual: "UX: 3 sezioni corazzate verde scuro con sfere metalliche interne" },
+        { name: "GhostCircle", line: "UX", type: "STA", weight: 26.8, visual: "UX: piccolissimo disco liscio trasparente/viola ultraleggero" },
+        { name: "ImpactDrake", line: "UX", type: "ATK", weight: 39.0, visual: "UX: 4 lame massicce blu/rosso con inserti in GOMMA sugli urti" },
+        { name: "GolemRock", line: "UX", type: "DEF", weight: 34.0, visual: "UX: profilo spigoloso compatto arancione/grigio molto basso" },
+        { name: "AeroPegasus", line: "UX", type: "ATK", weight: 38.3, visual: "UX: 3 ali massicce verniciate verde-acqua/blu metallizzato" },
+        { name: "ScorpioSpear", line: "UX", type: "BAL", weight: 37.5, visual: "UX: profilo allungato a 3 punte mobili o spigolose da bilanciamento" },
+        // CX Line (Custom Line - modular lock chip + main blade + assist blade)
+        { name: "DranBrave", line: "CX", type: "ATK", weight: 36.2, visual: "CX: modulo 3 pezzi blu con lame superiori affilate e chip Dran" },
+        { name: "WizardArc", line: "CX", type: "STA", weight: 35.4, visual: "CX: modulo 3 pezzi giallo circolare con assist blade arrotondata" },
+        { name: "PerseusDark", line: "CX", type: "DEF", weight: 35.8, visual: "CX: modulo 3 pezzi nero/oro difensivo con bordo compatto" },
+        { name: "HellsReaper", line: "CX", type: "BAL", weight: 34.9, visual: "CX: modulo 3 pezzi rosso/nero con lame a falce e assist blade" },
+        { name: "PegasusBlast", line: "CX", type: "ATK", weight: 37.8, visual: "CX: modulo 3 pezzi azzurro/bianco con ali da attacco pesante" },
+        // X-Over / Classic Remakes
+        { name: "Dranzerspiral", line: "BX", type: "BAL", weight: 27.6, visual: "Remake X-Over blu/rosso, piccole lame a spirale classiche" },
+        { name: "DrigerSlash", line: "BX", type: "BAL", weight: 28.4, visual: "Remake X-Over bianco/blu, profilo rotondo con 2 incisioni" },
+        { name: "DragoonStorm", line: "BX", type: "ATK", weight: 25.5, visual: "Remake X-Over bianco/blu, 4 grandi ali da rotazione sinistra" },
+        { name: "LightningLDrago", line: "BX", type: "ATK", weight: 33.8, visual: "Remake X-Over bianco/rosso, 3 teste di drago rotazione sinistra" },
+        // Collab Series (Hasbro)
+        { name: "OptimusPrime", line: "BX", type: "DEF", weight: 32.0, visual: "Collab Transformers rosso/blu, basato su profilo KnightShield" },
+        { name: "Megatron", line: "BX", type: "BAL", weight: 32.5, visual: "Collab Transformers argento/viola, basato su profilo HellsScythe" },
+        { name: "Venom", line: "BX", type: "ATK", weight: 34.2, visual: "Collab Marvel nero/bianco, basato su profilo DranSword" },
+        { name: "SpiderMan", line: "BX", type: "STA", weight: 32.0, visual: "Collab Marvel rosso/blu, basato su profilo ViperTail" },
+        { name: "Thanos", line: "BX", type: "ATK", weight: 32.4, visual: "Collab Marvel viola/oro, basato su profilo KnightLance" },
+        { name: "IronMan", line: "BX", type: "DEF", weight: 32.2, visual: "Collab Marvel rosso/oro, basato su profilo KnightShield" },
+        { name: "DarthVader", line: "BX", type: "DEF", weight: 32.3, visual: "Collab Star Wars nero/rosso, basato su profilo KnightLance" },
+        { name: "LukeSkywalker", line: "BX", type: "DEF", weight: 32.5, visual: "Collab Star Wars verde/nero, basato su profilo KnightShield" }
+      ],
+      ratchets: [
+        { name: "1-60", height: 6.0, protrusions: 1, type: "ATK", weight: 6.1, visual: "1 singola punta sporgente asimmetrica, altezza bassa 6mm" },
+        { name: "1-80", height: 8.0, protrusions: 1, type: "ATK", weight: 6.8, visual: "1 singola punta sporgente asimmetrica, altezza alta 8mm" },
+        { name: "2-60", height: 6.0, protrusions: 2, type: "ATK", weight: 6.2, visual: "2 grandi sporgenze opposte rettangolari, altezza 6mm" },
+        { name: "2-70", height: 7.0, protrusions: 2, type: "BAL", weight: 6.5, visual: "2 grandi sporgenze opposte, altezza media 7mm" },
+        { name: "2-80", height: 8.0, protrusions: 2, type: "DEF", weight: 6.9, visual: "2 grandi sporgenze opposte, altezza alta 8mm" },
+        { name: "3-60", height: 6.0, protrusions: 3, type: "ATK", weight: 6.4, visual: "3 sporgenze equilibrate a triangolo, altezza bassa 6mm" },
+        { name: "3-70", height: 7.0, protrusions: 3, type: "BAL", weight: 6.6, visual: "3 sporgenze a triangolo, altezza media 7mm" },
+        { name: "3-80", height: 8.0, protrusions: 3, type: "BAL", weight: 7.1, visual: "3 sporgenze a triangolo, altezza alta 8mm" },
+        { name: "3-85", height: 8.5, protrusions: 3, type: "STA", weight: 7.3, visual: "3 sporgenze molto alte 8.5mm (struttura CX/UX)" },
+        { name: "4-55", height: 5.5, protrusions: 4, type: "ATK", weight: 5.9, visual: "4 sporgenze ultrabasse 5.5mm con anello liscio" },
+        { name: "4-60", height: 6.0, protrusions: 4, type: "BAL", weight: 6.2, visual: "4 sporgenze quadrate a croce, altezza bassa 6mm" },
+        { name: "4-70", height: 7.0, protrusions: 4, type: "BAL", weight: 6.6, visual: "4 sporgenze a croce, altezza media 7mm" },
+        { name: "4-80", height: 8.0, protrusions: 4, type: "DEF", weight: 7.0, visual: "4 sporgenze a croce, altezza alta 8mm" },
+        { name: "5-60", height: 6.0, protrusions: 5, type: "BAL", weight: 6.6, visual: "5 lobi spessi e rotondi a stella, altezza bassa 6mm" },
+        { name: "5-70", height: 7.0, protrusions: 5, type: "BAL", weight: 6.9, visual: "5 lobi spessi e rotondi, altezza media 7mm" },
+        { name: "5-80", height: 8.0, protrusions: 5, type: "DEF", weight: 7.2, visual: "5 lobi spessi e rotondi, altezza alta 8mm" },
+        { name: "6-60", height: 6.0, protrusions: 6, type: "ATK", weight: 6.5, visual: "6 piccole sporgenze regolari ad esagono, altezza 6mm" },
+        { name: "6-80", height: 8.0, protrusions: 6, type: "DEF", weight: 7.1, visual: "6 sporgenze regolari ad esagono, altezza 8mm" },
+        { name: "7-60", height: 6.0, protrusions: 7, type: "DEF", weight: 7.1, visual: "7 sezioni molto larghe e spesse (più pesante), altezza 6mm" },
+        { name: "7-70", height: 7.0, protrusions: 7, type: "DEF", weight: 7.3, visual: "7 sezioni larghe e spesse, altezza media 7mm" },
+        { name: "9-60", height: 6.0, protrusions: 9, type: "STA", weight: 6.2, visual: "9 minuscoli dentini quasi circolari, altezza bassa 6mm" },
+        { name: "9-70", height: 7.0, protrusions: 9, type: "STA", weight: 6.5, visual: "9 minuscoli dentini quasi circolari, altezza media 7mm" },
+        { name: "9-80", height: 8.0, protrusions: 9, type: "STA", weight: 7.0, visual: "9 minuscoli dentini quasi circolari, altezza alta 8mm" },
+        { name: "0-80", height: 8.0, protrusions: 0, type: "STA", weight: 7.4, visual: "Anello liscio rotondo senza sporgenze marcate, altezza 8mm" }
+      ],
+      bits: [
+        { name: "Flat", code: "F", type: "ATK", weight: 2.2, visual: "Punta completamente piatta e liscia di medio diametro, 12 denti normali" },
+        { name: "Taper", code: "T", type: "BAL", weight: 2.2, visual: "Punta conica che termina in un piccolo cerchio piatto centrale" },
+        { name: "Ball", code: "B", type: "STA", weight: 2.0, visual: "Punta a semisfera perfettamente liscia di medio-grande diametro" },
+        { name: "Needle", code: "N", type: "DEF", weight: 2.0, visual: "Punta conica liscia e affilata senza ingranaggi sulla punta" },
+        { name: "High Needle", code: "HN", type: "DEF", weight: 2.2, visual: "Come Needle ma stelo più alto di +1mm per maggiore altezza" },
+        { name: "Orb", code: "O", type: "STA", weight: 2.0, visual: "Sfera molto piccola e compatta, meno larga di Ball" },
+        { name: "Point", code: "P", type: "BAL", weight: 2.2, visual: "Punta piatta con un minuscolo perno conico sporgente al centro" },
+        { name: "Rush", code: "R", type: "ATK", weight: 2.0, visual: "Punta piatta molto stretta con SOLO 10 denti (invece di 12)" },
+        { name: "Gear Flat", code: "GF", type: "ATK", weight: 2.3, visual: "Punta piatta i cui denti dell'ingranaggio arrivano fino alla base d'appoggio" },
+        { name: "Low Flat", code: "LF", type: "ATK", weight: 2.1, visual: "Come Flat ma più bassa di 1mm per attacco dal basso" },
+        { name: "Gear Ball", code: "GB", type: "STA", weight: 2.1, visual: "Sfera larga come Ball ma con DENTI/INGRANAGGI che scendono sui fianchi della sfera (non appuntita come Needle!)" },
+        { name: "Gear Needle", code: "GN", type: "DEF", weight: 2.1, visual: "Punta conica appuntita con ingranaggi che proseguono sul cono" },
+        { name: "Gear Point", code: "GP", type: "BAL", weight: 2.3, visual: "Punta piatta con perno centrale e ingranaggi estesi fino in fondo" },
+        { name: "Spike", code: "S", type: "DEF", weight: 2.0, visual: "Punta a spillo sottilissima e affilata" },
+        { name: "High Taper", code: "HT", type: "BAL", weight: 2.3, visual: "Come Taper ma più alta di +1mm" }
+      ]
+    };
+
+    const DEFAULT_API_KEY = ""; // Compatibilità anteprima Canvas (iniettata automaticamente)
+    const STORAGE_KEYS = {
+      training: 'bx_v2_training_examples',
+      history: 'bx_v2_scan_history',
+      apiKey: 'bx_scanner_api_key',
+      model: 'bx_scanner_model'
+    };
+
+    const state = {
+      mode: 'Montato',
+      dbCategory: 'blades',
+      stream: null,
+      facingMode: 'environment',
+      capturedDataUrl: null,
+      montatoSlots: [null, null, null], // 0: Top Lama, 1: Fianco, 2: Obliqua
+      activeSlot: 0,
+      lastResolution: '--',
+      lastLatency: 0,
+      lastHttpStatus: '--',
+      lastPrediction: null,
+      training: JSON.parse(localStorage.getItem(STORAGE_KEYS.training) || '[]'),
+      history: JSON.parse(localStorage.getItem(STORAGE_KEYS.history) || '[]'),
+      apiKey: localStorage.getItem(STORAGE_KEYS.apiKey) || DEFAULT_API_KEY,
+      model: localStorage.getItem(STORAGE_KEYS.model) || 'gemini-2.5-flash'
+    };
+
+    const el = {
+      headerTrainCount: document.getElementById('headerTrainCount'),
+      activeMemoryChip: document.getElementById('activeMemoryChip'),
+      openSettingsBtn: document.getElementById('openSettingsBtn'),
+      closeSettingsBtn: document.getElementById('closeSettingsBtn'),
+      settingsModal: document.getElementById('settingsModal'),
+      modalApiKeyInput: document.getElementById('modalApiKeyInput'),
+      toggleApiKeyVisBtn: document.getElementById('toggleApiKeyVisBtn'),
+      modalModelSelect: document.getElementById('modalModelSelect'),
+      apiTestResult: document.getElementById('apiTestResult'),
+      testApiBtn: document.getElementById('testApiBtn'),
+      clearApiKeyBtn: document.getElementById('clearApiKeyBtn'),
+      saveApiSettingsBtn: document.getElementById('saveApiSettingsBtn'),
+      apiKeyStatusDot: document.getElementById('apiKeyStatusDot'),
+      apiWarningBanner: document.getElementById('apiWarningBanner'),
+      apiWarningText: document.getElementById('apiWarningText'),
+      bannerOpenSettingsBtn: document.getElementById('bannerOpenSettingsBtn'),
+      scanErrorAlert: document.getElementById('scanErrorAlert'),
+      scanErrorTitle: document.getElementById('scanErrorTitle'),
+      scanErrorDesc: document.getElementById('scanErrorDesc'),
+      closeScanErrorBtn: document.getElementById('closeScanErrorBtn'),
+      errorOpenSettingsBtn: document.getElementById('errorOpenSettingsBtn'),
+      toast: document.getElementById('toast'),
+      toastInner: document.getElementById('toastInner'),
+      confirmModal: document.getElementById('confirmModal'),
+      confirmTitle: document.getElementById('confirmTitle'),
+      confirmMessage: document.getElementById('confirmMessage'),
+      confirmCancelBtn: document.getElementById('confirmCancelBtn'),
+      confirmOkBtn: document.getElementById('confirmOkBtn'),
+      modeBtns: document.querySelectorAll('.mode-btn'),
+      multiAngleStrip: document.getElementById('multiAngleStrip'),
+      angleSlotBtns: document.querySelectorAll('.angle-slot-btn'),
+      currentModeLabel: document.getElementById('currentModeLabel'),
+      viewportPlaceholder: document.getElementById('viewportPlaceholder'),
+      cameraVideo: document.getElementById('cameraVideo'),
+      previewImage: document.getElementById('previewImage'),
+      captureCanvas: document.getElementById('captureCanvas'),
+      scanLine: document.getElementById('scanLine'),
+      liveCameraControls: document.getElementById('liveCameraControls'),
+      switchCameraBtn: document.getElementById('switchCameraBtn'),
+      closeCameraBtn: document.getElementById('closeCameraBtn'),
+      loadingOverlay: document.getElementById('loadingOverlay'),
+      loadingSubtext: document.getElementById('loadingSubtext'),
+      openCameraBtn: document.getElementById('openCameraBtn'),
+      shutterBtn: document.getElementById('shutterBtn'),
+      fileInput: document.getElementById('fileInput'),
+      captureActions: document.getElementById('captureActions'),
+      analyzeBar: document.getElementById('analyzeBar'),
+      retakeBtn: document.getElementById('retakeBtn'),
+      analyzeBtn: document.getElementById('analyzeBtn'),
+      resultContainer: document.getElementById('resultContainer'),
+      resLineBadge: document.getElementById('resLineBadge'),
+      resTypeBadge: document.getElementById('resTypeBadge'),
+      resConfidence: document.getElementById('resConfidence'),
+      resComboName: document.getElementById('resComboName'),
+      resWeight: document.getElementById('resWeight'),
+      resBladeShort: document.getElementById('resBladeShort'),
+      resRatchetShort: document.getElementById('resRatchetShort'),
+      resBitShort: document.getElementById('resBitShort'),
+      resReasoning: document.getElementById('resReasoning'),
+      resFeatures: document.getElementById('resFeatures'),
+      statsRadarSvg: document.getElementById('statsRadarSvg'),
+      barAtkVal: document.getElementById('barAtkVal'),
+      barAtkFill: document.getElementById('barAtkFill'),
+      barDefVal: document.getElementById('barDefVal'),
+      barDefFill: document.getElementById('barDefFill'),
+      barStaVal: document.getElementById('barStaVal'),
+      barStaFill: document.getElementById('barStaFill'),
+      barBurstVal: document.getElementById('barBurstVal'),
+      barBurstFill: document.getElementById('barBurstFill'),
+      teachBlade: document.getElementById('teachBlade'),
+      teachRatchet: document.getElementById('teachRatchet'),
+      teachBit: document.getElementById('teachBit'),
+      teachNote: document.getElementById('teachNote'),
+      saveCorrectionBtn: document.getElementById('saveCorrectionBtn'),
+      dbCountSummary: document.getElementById('dbCountSummary'),
+      dbCatBtns: document.querySelectorAll('.db-cat-btn'),
+      dbSearchInput: document.getElementById('dbSearchInput'),
+      dbList: document.getElementById('dbList'),
+      trainTotalCount: document.getElementById('trainTotalCount'),
+      exportTrainBtn: document.getElementById('exportTrainBtn'),
+      importTrainInput: document.getElementById('importTrainInput'),
+      resetTrainBtn: document.getElementById('resetTrainBtn'),
+      manualRuleMode: document.getElementById('manualRuleMode'),
+      manualRuleWrong: document.getElementById('manualRuleWrong'),
+      manualRuleRight: document.getElementById('manualRuleRight'),
+      manualRuleNote: document.getElementById('manualRuleNote'),
+      addManualRuleBtn: document.getElementById('addManualRuleBtn'),
+      trainingList: document.getElementById('trainingList'),
+      clearHistoryBtn: document.getElementById('clearHistoryBtn'),
+      historyList: document.getElementById('historyList'),
+      diagResolution: document.getElementById('diagResolution'),
+      diagLatency: document.getElementById('diagLatency'),
+      diagHttpStatus: document.getElementById('diagHttpStatus'),
+      diagRulesCount: document.getElementById('diagRulesCount'),
+      diagFewShotCount: document.getElementById('diagFewShotCount'),
+      diagPayloadSize: document.getElementById('diagPayloadSize'),
+      diagActiveModel: document.getElementById('diagActiveModel'),
+      diagOpenSettingsBtn: document.getElementById('diagOpenSettingsBtn'),
+      copyJsonBtn: document.getElementById('copyJsonBtn'),
+      diagRawJson: document.getElementById('diagRawJson'),
+      navBtns: document.querySelectorAll('.nav-btn'),
+      tabs: {
+        scanner: document.getElementById('tab-scanner'),
+        database: document.getElementById('tab-database'),
+        training: document.getElementById('tab-training'),
+        history: document.getElementById('tab-history'),
+        diagnostics: document.getElementById('tab-diagnostics')
+      }
+    };
+
+    function updateSlotUI() {
+      const isMontato = state.mode === 'Montato';
+      el.multiAngleStrip.classList.toggle('hidden', !isMontato);
+      const labels = ['1. Top Lama', '2. Fianco', '3. Obliqua'];
+      for (let i = 0; i < 3; i++) {
+        const slot = state.montatoSlots[i];
+        const btn = document.querySelector(`.angle-slot-btn[data-slot="${i}"]`);
+        const thumb = document.getElementById(`slotThumb${i}`);
+        const ph = document.getElementById(`slotPlaceholder${i}`);
+        const chk = document.getElementById(`slotCheck${i}`);
+        if (slot) {
+          thumb.src = slot.dataUrl;
+          thumb.classList.remove('hidden');
+          ph.classList.add('hidden');
+          chk.classList.remove('hidden');
+        } else {
+          thumb.classList.add('hidden');
+          ph.classList.remove('hidden');
+          chk.classList.add('hidden');
+        }
+        btn.className = i === state.activeSlot
+          ? 'angle-slot-btn relative rounded-2xl border-2 border-cyan-400 bg-slate-900 p-2 text-left transition active:scale-95 overflow-hidden'
+          : 'angle-slot-btn relative rounded-2xl border border-slate-800 bg-slate-900/90 p-2 text-left transition active:scale-95 overflow-hidden';
+      }
+      if (isMontato) {
+        el.currentModeLabel.textContent = `Montato · ${labels[state.activeSlot]}`;
+      } else {
+        el.currentModeLabel.textContent = state.mode;
+      }
+    }
+
+    function setCapturedImage(dataUrl, resolution) {
+      state.capturedDataUrl = dataUrl;
+      state.lastResolution = resolution;
+      el.diagResolution.textContent = resolution;
+      el.previewImage.src = dataUrl;
+      el.previewImage.classList.remove('hidden');
+      el.viewportPlaceholder.classList.add('hidden');
+
+      if (state.mode === 'Montato') {
+        state.montatoSlots[state.activeSlot] = { dataUrl, resolution };
+        updateSlotUI();
+        const filledCount = state.montatoSlots.filter(Boolean).length;
+        if (filledCount < 3) {
+          // Move automatically to next empty slot
+          const nextEmpty = state.montatoSlots.findIndex(s => !s);
+          if (nextEmpty !== -1) state.activeSlot = nextEmpty;
+          updateSlotUI();
+          el.captureActions.classList.remove('hidden');
+          el.analyzeBar.classList.add('hidden');
+          showToast(`Foto ${filledCount}/3 salvata! Scatta la prossima angolazione.`, 'info');
+          return;
+        }
+      }
+
+      el.captureActions.classList.add('hidden');
+      el.analyzeBar.classList.remove('hidden');
+    }
+
+    function resetScanner() {
+      stopCamera();
+      state.capturedDataUrl = null;
+      if (state.mode === 'Montato') {
+        state.montatoSlots = [null, null, null];
+        state.activeSlot = 0;
+        updateSlotUI();
+      }
+      el.previewImage.classList.add('hidden');
+      el.viewportPlaceholder.classList.remove('hidden');
+      el.analyzeBar.classList.add('hidden');
+      el.captureActions.classList.remove('hidden');
+    }
+
+    function computeStatsFromParts(b, r, bt) {
+      const typeScore = (t, baseAtk, baseDef, baseSta) => {
+        if (t === 'ATK') return [baseAtk + 16, baseDef, baseSta];
+        if (t === 'DEF') return [baseAtk, baseDef + 16, baseSta];
+        if (t === 'STA') return [baseAtk, baseDef, baseSta + 16];
+        return [baseAtk + 8, baseDef + 8, baseSta + 8];
+      };
+      const [bA, bD, bS] = b ? typeScore(b.type, 34, 24, 24) : [0, 0, 0];
+      const [rA, rD, rS] = r ? typeScore(r.type, 8, 8, 8) : [0, 0, 0];
+      const [tA, tD, tS] = bt ? typeScore(bt.type, 16, 12, 12) : [0, 0, 0];
+      const atk = Math.min(100, bA + rA + tA);
+      const def = Math.min(100, bD + rD + tD);
+      const sta = Math.min(100, bS + rS + tS);
+      const burst = bt ? (['Flat', 'Rush', 'Gear Flat', 'Low Flat', 'Taper', 'Point', 'Gear Point', 'High Taper'].includes(bt.name) ? 80 : 35) : 0;
+      return { atk, def, sta, burst };
+    }
+
+    function renderStatsChart(b, r, bt) {
+      const { atk, def, sta, burst } = computeStatsFromParts(b, r, bt);
+      el.barAtkVal.textContent = atk; el.barAtkFill.style.width = `${atk}%`;
+      el.barDefVal.textContent = def; el.barDefFill.style.width = `${def}%`;
+      el.barStaVal.textContent = sta; el.barStaFill.style.width = `${sta}%`;
+      el.barBurstVal.textContent = burst; el.barBurstFill.style.width = `${burst}%`;
+
+      const cx = 110, cy = 95, maxR = 64;
+      const pt = (val, angleDeg) => {
+        const rad = (angleDeg - 90) * Math.PI / 180;
+        const dist = (Math.max(5, val) / 100) * maxR;
+        return [cx + Math.cos(rad) * dist, cy + Math.sin(rad) * dist];
+      };
+      const p1 = pt(atk, 0), p2 = pt(def, 90), p3 = pt(sta, 180), p4 = pt(burst, 270);
+      const g1 = pt(100, 0), g2 = pt(100, 90), g3 = pt(100, 180), g4 = pt(100, 270);
+      const m1 = pt(50, 0), m2 = pt(50, 90), m3 = pt(50, 180), m4 = pt(50, 270);
+
+      el.statsRadarSvg.innerHTML = `
+        <polygon points="${g1} ${g2} ${g3} ${g4}" fill="none" stroke="#1E293B" stroke-width="1.5"/>
+        <polygon points="${m1} ${m2} ${m3} ${m4}" fill="none" stroke="#1E293B" stroke-dasharray="3 3" stroke-width="1"/>
+        <line x1="${g1[0]}" y1="${g1[1]}" x2="${g3[0]}" y2="${g3[1]}" stroke="#1E293B" stroke-width="1"/>
+        <line x1="${g2[0]}" y1="${g2[1]}" x2="${g4[0]}" y2="${g4[1]}" stroke="#1E293B" stroke-width="1"/>
+        <polygon points="${p1} ${p2} ${p3} ${p4}" fill="rgba(0,229,255,0.22)" stroke="#00E5FF" stroke-width="2"/>
+        <circle cx="${p1[0]}" cy="${p1[1]}" r="3.5" fill="#FB923C"/>
+        <circle cx="${p2[0]}" cy="${p2[1]}" r="3.5" fill="#34D399"/>
+        <circle cx="${p3[0]}" cy="${p3[1]}" r="3.5" fill="#22D3EE"/>
+        <circle cx="${p4[0]}" cy="${p4[1]}" r="3.5" fill="#C084FC"/>
+        <text x="${cx}" y="20" text-anchor="middle" fill="#FB923C" font-size="10" font-weight="700">ATK ${atk}</text>
+        <text x="192" y="${cy+4}" text-anchor="middle" fill="#34D399" font-size="10" font-weight="700">DEF ${def}</text>
+        <text x="${cx}" y="176" text-anchor="middle" fill="#22D3EE" font-size="10" font-weight="700">STA ${sta}</text>
+        <text x="26" y="${cy+4}" text-anchor="middle" fill="#C084FC" font-size="10" font-weight="700">BST ${burst}</text>
+      `;
+    }
+
+    /**
+     * =========================================================
+     * 3. UI UTILITIES (TOAST, MODAL, BADGES)
+     * =========================================================
+     */
+    function showToast(msg, type = 'info') {
+      const styles = {
+        info: 'bg-slate-900 text-cyan-300 border-cyan-500/40',
+        success: 'bg-emerald-950/95 text-emerald-300 border-emerald-500/40',
+        warning: 'bg-amber-950/95 text-amber-300 border-amber-500/40',
+        error: 'bg-rose-950/95 text-rose-300 border-rose-500/40'
+      };
+      el.toastInner.className = `rounded-xl px-4 py-3 text-xs font-semibold shadow-2xl border flex items-center gap-2 ${styles[type] || styles.info}`;
+      el.toastInner.textContent = msg;
+      el.toast.classList.remove('opacity-0', '-translate-y-2', 'pointer-events-none');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        el.toast.classList.add('opacity-0', '-translate-y-2', 'pointer-events-none');
+      }, 3400);
+    }
+
+    function askConfirm(title, message, onConfirm) {
+      el.confirmTitle.textContent = title;
+      el.confirmMessage.textContent = message;
+      el.confirmModal.classList.remove('hidden');
+      const cleanup = () => {
+        el.confirmModal.classList.add('hidden');
+        el.confirmOkBtn.onclick = null;
+        el.confirmCancelBtn.onclick = null;
+      };
+      el.confirmCancelBtn.onclick = cleanup;
+      el.confirmOkBtn.onclick = () => {
+        cleanup();
+        onConfirm();
+      };
+    }
+
+    function typeBadgeClass(type) {
+      switch ((type || '').toUpperCase()) {
+        case 'ATK': return 'bg-gradient-to-r from-red-600 to-orange-500 text-white';
+        case 'DEF': return 'bg-gradient-to-r from-emerald-600 to-teal-500 text-white';
+        case 'STA': return 'bg-gradient-to-r from-blue-600 to-cyan-400 text-slate-950';
+        case 'BAL': return 'bg-gradient-to-r from-purple-600 to-amber-400 text-white';
+        default: return 'bg-slate-700 text-slate-200';
+      }
+    }
+
+    function fuzzyFind(list, query) {
+      if (!query || typeof query !== 'string') return null;
+      const clean = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+      const q = clean(query);
+      if (!q) return null;
+      return list.find(i => clean(i.name) === q) ||
+             list.find(i => i.code && clean(i.code) === q) ||
+             list.find(i => clean(i.name).includes(q) || q.includes(clean(i.name))) ||
+             null;
+    }
+
+    function updateTrainingBadges() {
+      const count = state.training.length;
+      el.headerTrainCount.textContent = count;
+      el.trainTotalCount.textContent = count;
+      el.activeMemoryChip.classList.toggle('hidden', count === 0);
+      el.activeMemoryChip.textContent = `IA: ${count} regole`;
+    }
+
+    /**
+     * =========================================================
+     * 4. DATABASE EXPLORER & DROPDOWNS
+     * =========================================================
+     */
+    function populateTeachDropdowns() {
+      const fill = (sel, list, label, extraFn) => {
+        sel.innerHTML = `<option value="">-- Nessuna / Non presente --</option>`;
+        list.forEach(item => {
+          const opt = document.createElement('option');
+          opt.value = item.name;
+          opt.textContent = `${item.name}${extraFn ? extraFn(item) : ''} (${item.type} · ${item.weight}g)`;
+          sel.appendChild(opt);
+        });
+      };
+      fill(el.teachBlade, BX_DB.blades, 'Blade', i => ` [${i.line}]`);
+      fill(el.teachRatchet, BX_DB.ratchets, 'Ratchet');
+      fill(el.teachBit, BX_DB.bits, 'Bit', i => ` (${i.code})`);
+      el.dbCountSummary.textContent = `${BX_DB.blades.length} Blades · ${BX_DB.ratchets.length} Ratchets · ${BX_DB.bits.length} Bits`;
+    }
+
+    function renderDatabase() {
+      const q = (el.dbSearchInput.value || '').trim().toLowerCase();
+      const cat = state.dbCategory;
+      const items = BX_DB[cat].filter(item => {
+        if (!q) return true;
+        return [item.name, item.line, item.code, item.type, item.visual]
+          .filter(Boolean)
+          .some(v => v.toLowerCase().includes(q));
+      });
+
+      if (!items.length) {
+        el.dbList.innerHTML = `<div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 text-center text-xs text-slate-400">Nessun componente trovato per "${q}".</div>`;
+        return;
+      }
+
+      el.dbList.innerHTML = items.map(item => `
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <p class="font-display font-bold text-lg text-white truncate">${item.name}</p>
+              ${item.line ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-slate-800 border border-slate-700 text-cyan-300">${item.line}</span>` : ''}
+              ${item.code ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-slate-800 border border-slate-700 text-amber-300">${item.code}</span>` : ''}
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span class="text-xs font-bold text-slate-300">${item.weight}g</span>
+              <span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase ${typeBadgeClass(item.type)}">${item.type}</span>
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-400 leading-snug">${item.visual}</p>
+        </div>
+      `).join('');
+    }
+
+    /**
+     * =========================================================
+     * 5. CAMERA & IMAGE COMPRESSION
+     * =========================================================
+     */
+    async function startCamera() {
+      stopCamera();
+      try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          throw new Error('Camera live non disponibile');
+        }
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: state.facingMode, width: { ideal: 1280 }, height: { ideal: 960 } },
+          audio: false
+        });
+        state.stream = stream;
+        el.cameraVideo.srcObject = stream;
+        el.cameraVideo.classList.remove('hidden');
+        el.previewImage.classList.add('hidden');
+        el.viewportPlaceholder.classList.add('hidden');
+        el.liveCameraControls.classList.remove('hidden');
+        el.scanLine.classList.remove('hidden');
+        el.openCameraBtn.classList.add('hidden');
+        el.shutterBtn.classList.remove('hidden');
+        el.analyzeBar.classList.add('hidden');
+        el.captureActions.classList.remove('hidden');
+      } catch (e) {
+        showToast('Fotocamera live bloccata dal browser. Uso Galleria / File.', 'warning');
+        el.fileInput.click();
+      }
+    }
+
+    function stopCamera() {
+      if (state.stream) {
+        state.stream.getTracks().forEach(t => t.stop());
+        state.stream = null;
+      }
+      el.cameraVideo.classList.add('hidden');
+      el.liveCameraControls.classList.add('hidden');
+      el.scanLine.classList.add('hidden');
+      el.shutterBtn.classList.add('hidden');
+      el.openCameraBtn.classList.remove('hidden');
+    }
+
+    function compressDataUrl(sourceDataUrl, maxWidth = 256, quality = 0.65) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          let w = img.width, h = img.height;
+          if (w > maxWidth) {
+            h = Math.round(h * (maxWidth / w));
+            w = maxWidth;
+          }
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL('image/jpeg', quality));
+        };
+        img.src = sourceDataUrl;
+      });
+    }
+
+    function takeSnapshot() {
+      if (!state.stream) return;
+      const v = el.cameraVideo;
+      const canvas = el.captureCanvas;
+      const maxDim = 1024;
+      let w = v.videoWidth || 640;
+      let h = v.videoHeight || 480;
+      if (w > maxDim || h > maxDim) {
+        const ratio = Math.min(maxDim / w, maxDim / h);
+        w = Math.round(w * ratio);
+        h = Math.round(h * ratio);
+      }
+      canvas.width = w;
+      canvas.height = h;
+      canvas.getContext('2d').drawImage(v, 0, 0, w, h);
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+      stopCamera();
+      setCapturedImage(dataUrl, `${w}×${h}px`);
+    }
+
+    function setCapturedImage(dataUrl, resolution) {
+      state.capturedDataUrl = dataUrl;
+      state.lastResolution = resolution;
+      el.diagResolution.textContent = resolution;
+      el.previewImage.src = dataUrl;
+      el.previewImage.classList.remove('hidden');
+      el.viewportPlaceholder.classList.add('hidden');
+      el.captureActions.classList.add('hidden');
+      el.analyzeBar.classList.remove('hidden');
+    }
+
+    function resetScanner() {
+      stopCamera();
+      state.capturedDataUrl = null;
+      el.previewImage.classList.add('hidden');
+      el.viewportPlaceholder.classList.remove('hidden');
+      el.analyzeBar.classList.add('hidden');
+      el.captureActions.classList.remove('hidden');
+    }
+
+    /**
+     * =========================================================
+     * 6. GEMINI VISION API & API SETTINGS / DIAGNOSTICS
+     * =========================================================
+     */
+    function isLocalStandalone() {
+      return location.protocol === 'file:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1' || location.hostname.includes('googleusercontent.com');
+    }
+
+    function updateApiUiStatus() {
+      const hasKey = !!(state.apiKey && state.apiKey.trim().length > 0);
+      el.apiKeyStatusDot.className = hasKey
+        ? 'absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-slate-950'
+        : 'absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-rose-500 border-2 border-slate-950';
+      el.diagActiveModel.textContent = state.model;
+      el.apiWarningBanner.classList.toggle('hidden', hasKey);
+      if (!hasKey && isLocalStandalone()) {
+        el.apiWarningText.textContent = 'File aperto localmente/Drive: inserisci la tua chiave Gemini di Google AI Studio per evitare errore 403.';
+      }
+    }
+
+    function openSettingsModal() {
+      el.modalApiKeyInput.value = state.apiKey || '';
+      el.modalModelSelect.value = state.model || 'gemini-2.5-flash';
+      el.apiTestResult.classList.add('hidden');
+      el.settingsModal.classList.remove('hidden');
+    }
+
+    function closeSettingsModal() {
+      el.settingsModal.classList.add('hidden');
+    }
+
+    function showScanError(title, desc, showKeyButton = true) {
+      el.scanErrorTitle.textContent = title;
+      el.scanErrorDesc.textContent = desc;
+      el.errorOpenSettingsBtn.classList.toggle('hidden', !showKeyButton);
+      el.scanErrorAlert.classList.remove('hidden');
+    }
+
+    function hideScanError() {
+      el.scanErrorAlert.classList.add('hidden');
+    }
+
+    function formatHttpError(status, errText = '') {
+      const lower = (errText || '').toLowerCase();
+      if (status === 400) {
+        if (lower.includes('api_key_invalid') || lower.includes('api key not valid')) {
+          return { title: 'HTTP 400 · Chiave API non valida', desc: 'La chiave API inserita non è valida. Controlla di averla copiata interamente da Google AI Studio.' };
+        }
+        return { title: 'HTTP 400 · Richiesta non valida', desc: 'Il server ha rifiutato il payload o il formato del modello selezionato. Prova con gemini-2.5-flash.' };
+      }
+      if (status === 401) {
+        return { title: 'HTTP 401 · Non autorizzato', desc: 'Manca la chiave API o non è autorizzata. Inserisci la tua chiave personale nelle Impostazioni API.' };
+      }
+      if (status === 403) {
+        return { title: 'HTTP 403 · Permesso negato', desc: 'Su Chrome, Brave o Google Drive serve la tua chiave API personale di Google AI Studio (oppure la chiave non ha accesso a questo modello). Aprí Impostazioni API e prova "gemini-2.5-flash".' };
+      }
+      if (status === 404) {
+        return { title: 'HTTP 404 · Modello non trovato', desc: `Il modello "${state.model}" non è abilitato per questa chiave API. Seleziona "gemini-2.5-flash" nelle Impostazioni API.` };
+      }
+      return { title: `Errore API (${status})`, desc: (errText || 'Errore sconosciuto').slice(0, 180) };
+    }
+
+    async function testApiConnection() {
+      const keyToTest = (el.modalApiKeyInput.value || '').trim();
+      const modelToTest = el.modalModelSelect.value || 'gemini-2.5-flash';
+      el.apiTestResult.className = 'rounded-xl p-3 text-xs border leading-relaxed bg-slate-950 border-slate-700 text-cyan-300';
+      el.apiTestResult.textContent = `Test connessione verso ${modelToTest}...`;
+      el.apiTestResult.classList.remove('hidden');
+
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelToTest}:generateContent?key=${encodeURIComponent(keyToTest)}`;
+      const t0 = performance.now();
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ role: 'user', parts: [{ text: 'Rispondi solo con OK' }] }]
+          })
+        });
+        const latency = Math.round(performance.now() - t0);
+        el.diagHttpStatus.textContent = `HTTP ${res.status}`;
+        el.diagLatency.textContent = `${latency} ms`;
+
+        if (!res.ok) {
+          const errText = await res.text();
+          const info = formatHttpError(res.status, errText);
+          el.apiTestResult.className = 'rounded-xl p-3 text-xs border leading-relaxed bg-rose-950/80 border-rose-500/40 text-rose-200';
+          el.apiTestResult.textContent = `${info.title} (${latency} ms): ${info.desc}`;
+          return;
+        }
+
+        el.apiTestResult.className = 'rounded-xl p-3 text-xs border leading-relaxed bg-emerald-950/80 border-emerald-500/40 text-emerald-200';
+        el.apiTestResult.textContent = `✓ Connessione riuscita! HTTP 200 · ${modelToTest} · ${latency} ms`;
+      } catch (err) {
+        el.apiTestResult.className = 'rounded-xl p-3 text-xs border leading-relaxed bg-rose-950/80 border-rose-500/40 text-rose-200';
+        el.apiTestResult.textContent = `Errore di rete: ${err.message}`;
+      }
+    }
+
+    async function callGeminiWithRetry(apiUrl, payload, retries = 3, delay = 1000) {
+      for (let i = 0; i < retries; i++) {
+        try {
+          const response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          state.lastHttpStatus = `HTTP ${response.status}`;
+          el.diagHttpStatus.textContent = state.lastHttpStatus;
+
+          if (!response.ok) {
+            if (response.status === 429 && i < retries - 1) {
+              await new Promise(r => setTimeout(r, delay));
+              delay *= 2;
+              continue;
+            }
+            const errText = await response.text();
+            const err = new Error(errText || `HTTP ${response.status}`);
+            err.httpStatus = response.status;
+            err.rawText = errText;
+            throw err;
+          }
+          return await response.json();
+        } catch (err) {
+          if (err.httpStatus && [400, 401, 403, 404].includes(err.httpStatus)) {
+            throw err;
+          }
+          if (i === retries - 1) throw err;
+          await new Promise(r => setTimeout(r, delay));
+          delay *= 2;
+        }
+      }
+    }
+
+    async function analyzeWithAI() {
+      if (!state.capturedDataUrl) {
+        showToast('Scatta o carica prima una foto!', 'warning');
+        return;
+      }
+      hideScanError();
+
+      const apiKey = (state.apiKey || DEFAULT_API_KEY || "").trim();
+      const activeModel = state.model || 'gemini-2.5-flash';
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${activeModel}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+      // If opened locally without a key, alert clearly right away
+      if (!apiKey && isLocalStandalone()) {
+        showScanError(
+          'Chiave API mancante (Locale / Drive)',
+          'Hai aperto il file fuori dalla preview di Canvas. Per evitare l\'errore HTTP 403, inserisci la tua chiave API Gemini gratuita di Google AI Studio.',
+          true
+        );
+        openSettingsModal();
+        return;
+      }
+
+      // Build valid database lists for strict mapping
+      const bladeListStr = BX_DB.blades.map(b => b.name).join(', ');
+      const ratchetListStr = BX_DB.ratchets.map(r => r.name).join(', ');
+      const bitListStr = BX_DB.bits.map(b => `${b.name} (${b.code})`).join(', ');
+
+      // Build textual correction rules from saved training memory
+      const allRulesText = state.training.map((t, idx) =>
+        `${idx + 1}. [Modalità ${t.mode}] ERRORE DA NON RIPETERE: quando sembra "${t.wrongPrediction || 'sconosciuto'}", il pezzo corretto è "${t.correctPart}".${t.note ? ' Nota visiva: ' + t.note : ''}`
+      ).join('\n');
+
+      // Select up to 3 most recent relevant Few-Shot examples WITH thumbnail images
+      const fewShotExamples = state.training
+        .filter(t => t.thumbnailDataUrl && (t.mode === state.mode || state.mode === 'Montato'))
+        .slice(0, 3);
+
+      const systemPrompt = `Sei un giudice esperto di Beyblade X (Takara Tomy / Hasbro).
+Analizza l'immagine target in modalità "${state.mode}".
+Devi scegliere ESCLUSIVAMENTE tra i seguenti nomi ufficiali del database:
+- BLADES VALIDE: ${bladeListStr}
+- RATCHETS VALIDI: ${ratchetListStr}
+- BITS VALIDI: ${bitListStr}
+
+${allRulesText ? `ERRORI PASSATI DELL'UTENTE DA NON RIPETERE MAI (PRIORITÀ MASSIMA):\n${allRulesText}` : ''}
+
+Rispondi SOLO con un oggetto JSON valido con queste chiavi:
+{
+  "blade": string o null,
+  "ratchet": string o null,
+  "bit": string o null,
+  "confidence": numero intero 0-100,
+  "reasoning": "Spiegazione in italiano del perché hai scelto questi pezzi",
+  "visualFeatures": "Dettagli visivi osservati (es: numero punte, forma punta, ingranaggi laterali, altezza)"
+}`;
+
+      // Construct multimodal content parts: Few-Shot images FIRST, then Target image
+      const parts = [];
+      if (fewShotExamples.length > 0) {
+        parts.push({ text: `Di seguito ${fewShotExamples.length} esempi visivi di riferimento corretti dall'utente. Usali per calibrare il tuo riconoscimento prima di analizzare l'ultima foto.` });
+        fewShotExamples.forEach((ex, i) => {
+          parts.push({ text: `ESEMPIO DI RIFERIMENTO #${i + 1} [Modalità ${ex.mode}]: Il pezzo CORRETTO in questa foto è "${ex.correctPart}" (NON "${ex.wrongPrediction || 'altro'}").${ex.note ? ' Nota: ' + ex.note : ''}` });
+          parts.push({
+            inlineData: {
+              mimeType: 'image/jpeg',
+              data: ex.thumbnailDataUrl.split(',')[1]
+            }
+          });
+        });
+      }
+
+      parts.push({ text: `ORA ANALIZZA QUESTA FOTO TARGET (Modalità: ${state.mode}). Restituisci SOLO JSON valido.` });
+      if (state.mode === 'Montato') {
+        const angleLabels = ['1. TOP LAMA (dall\'alto)', '2. PROFILO DI FIANCO', '3. VISTA OBLIQUA DI CONTROLLO'];
+        state.montatoSlots.forEach((slot, idx) => {
+          if (!slot) return;
+          parts.push({ text: `Angolazione ${angleLabels[idx]}:` });
+          parts.push({
+            inlineData: {
+              mimeType: slot.dataUrl.startsWith('data:image/png') ? 'image/png' : 'image/jpeg',
+              data: slot.dataUrl.split(',')[1]
+            }
+          });
+        });
+      } else {
+        parts.push({
+          inlineData: {
+            mimeType: state.capturedDataUrl.startsWith('data:image/png') ? 'image/png' : 'image/jpeg',
+            data: state.capturedDataUrl.split(',')[1]
+          }
+        });
+      }
+
+      const payload = {
+        contents: [{ role: 'user', parts }],
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: "OBJECT",
+            properties: {
+              blade: { type: "STRING", nullable: true },
+              ratchet: { type: "STRING", nullable: true },
+              bit: { type: "STRING", nullable: true },
+              confidence: { type: "INTEGER" },
+              reasoning: { type: "STRING" },
+              visualFeatures: { type: "STRING" }
+            },
+            required: ["confidence", "reasoning", "visualFeatures"]
+          }
+        }
+      };
+
+      const payloadBytes = new Blob([JSON.stringify(payload)]).size;
+      el.diagPayloadSize.textContent = `${(payloadBytes / 1024).toFixed(1)} KB`;
+      el.diagRulesCount.textContent = state.training.length;
+      el.diagFewShotCount.textContent = fewShotExamples.length;
+
+      el.loadingOverlay.classList.remove('hidden');
+      el.loadingSubtext.textContent = fewShotExamples.length > 0
+        ? `Invio con ${state.training.length} regole e ${fewShotExamples.length} foto Few-Shot...`
+        : `Analisi con database completo (${BX_DB.blades.length + BX_DB.ratchets.length + BX_DB.bits.length} pezzi)...`;
+      el.scanLine.classList.remove('hidden');
+
+      const startTime = performance.now();
+      try {
+        const result = await callGeminiWithRetry(apiUrl, payload);
+        const latency = Math.round(performance.now() - startTime);
+        state.lastLatency = latency;
+        el.diagLatency.textContent = `${latency} ms`;
+
+        const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+        el.diagRawJson.textContent = rawText;
+
+        const parsed = JSON.parse(rawText);
+        state.lastPrediction = parsed;
+        displayResult(parsed, true);
+        showToast('Scansione completata!', 'success');
+      } catch (err) {
+        const status = err.httpStatus || 0;
+        const info = status ? formatHttpError(status, err.rawText || err.message) : { title: 'Errore di connessione', desc: err.message };
+        el.diagRawJson.textContent = JSON.stringify({ status, error: err.message }, null, 2);
+        showScanError(info.title, info.desc, [0, 400, 401, 403, 404].includes(status));
+        showToast(info.title, 'error');
+      } finally {
+        el.loadingOverlay.classList.add('hidden');
+        el.scanLine.classList.add('hidden');
+      }
+    }
+
+    function displayResult(pred, saveHistory = false) {
+      el.resultContainer.classList.remove('hidden');
+
+      const b = fuzzyFind(BX_DB.blades, pred.blade);
+      const r = fuzzyFind(BX_DB.ratchets, pred.ratchet);
+      const bt = fuzzyFind(BX_DB.bits, pred.bit);
+
+      const bladeName = b ? b.name : (pred.blade || '—');
+      const ratchetName = r ? r.name : (pred.ratchet || '—');
+      const bitName = bt ? bt.name : (pred.bit || '—');
+
+      el.resBladeShort.textContent = bladeName;
+      el.resRatchetShort.textContent = ratchetName;
+      el.resBitShort.textContent = bitName;
+
+      const comboName = [b?.name || pred.blade, r?.name || pred.ratchet, bt?.name || pred.bit].filter(Boolean).join(' ') || 'Non identificato';
+      el.resComboName.textContent = comboName;
+      el.resLineBadge.textContent = b?.line || 'BX';
+      const domType = b?.type || bt?.type || r?.type || 'BAL';
+      el.resTypeBadge.textContent = domType;
+      el.resTypeBadge.className = `px-2 py-0.5 rounded-md text-[10px] font-bold uppercase ${typeBadgeClass(domType)}`;
+      el.resConfidence.textContent = `Conf: ${pred.confidence ?? 0}%`;
+
+      const totalWeight = ((b?.weight || 0) + (r?.weight || 0) + (bt?.weight || 0)).toFixed(1);
+      el.resWeight.textContent = totalWeight > 0 ? `${totalWeight} g` : '-- g';
+
+      el.resReasoning.textContent = pred.reasoning || 'Nessuna spiegazione fornita.';
+      el.resFeatures.textContent = pred.visualFeatures ? `Dettagli: ${pred.visualFeatures}` : '';
+      renderStatsChart(b, r, bt);
+
+      // Pre-fill "Correggi & Insegna all'IA" dropdowns
+      el.teachBlade.value = b ? b.name : '';
+      el.teachRatchet.value = r ? r.name : '';
+      el.teachBit.value = bt ? bt.name : '';
+      el.teachNote.value = '';
+
+      if (saveHistory && state.capturedDataUrl) {
+        state.history.unshift({
+          id: Date.now(),
+          date: new Date().toLocaleString('it-IT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }),
+          mode: state.mode,
+          combo: comboName,
+          pred,
+          thumb: state.capturedDataUrl
+        });
+        state.history = state.history.slice(0, 15);
+        localStorage.setItem(STORAGE_KEYS.history, JSON.stringify(state.history));
+        renderHistory();
+      }
+      el.resultContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    /**
+     * =========================================================
+     * 7. BUILT-IN TRAINING MEMORY (SAVE, RENDER, EXPORT, IMPORT)
+     * =========================================================
+     */
+    async function saveCorrection() {
+      if (!state.capturedDataUrl) {
+        showToast('Nessuna foto attiva da salvare come esempio.', 'warning');
+        return;
+      }
+
+      const corrBlade = el.teachBlade.value;
+      const corrRatchet = el.teachRatchet.value;
+      const corrBit = el.teachBit.value;
+      const note = el.teachNote.value.trim();
+
+      const correctPart = [corrBlade, corrRatchet, corrBit].filter(Boolean).join(' ');
+      if (!correctPart) {
+        showToast('Seleziona almeno un pezzo corretto prima di salvare.', 'warning');
+        return;
+      }
+
+      const wrongPrediction = state.lastPrediction
+        ? [state.lastPrediction.blade, state.lastPrediction.ratchet, state.lastPrediction.bit].filter(Boolean).join(' ')
+        : 'Sconosciuto';
+
+      const thumb = await compressDataUrl(state.capturedDataUrl, 256, 0.65);
+
+      const example = {
+        id: Date.now(),
+        timestamp: new Date().toLocaleString('it-IT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }),
+        mode: state.mode,
+        wrongPrediction,
+        correctPart,
+        note,
+        thumbnailDataUrl: thumb
+      };
+
+      state.training.unshift(example);
+      try {
+        localStorage.setItem(STORAGE_KEYS.training, JSON.stringify(state.training));
+      } catch (e) {
+        showToast('Memoria localStorage piena! Elimina alcuni vecchi esempi.', 'error');
+        state.training.shift();
+        return;
+      }
+
+      updateTrainingBadges();
+      renderTrainingList();
+      showToast('Esempio salvato! L\'IA lo userà dalla prossima scansione.', 'success');
+    }
+
+    function renderTrainingList() {
+      if (!state.training.length) {
+        el.trainingList.innerHTML = `<div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-6 text-center text-xs text-slate-400">Nessuna correzione salvata. Quando l'IA sbaglia una scansione, correggila dal risultato per addestrarla!</div>`;
+        return;
+      }
+
+      el.trainingList.innerHTML = state.training.map(ex => `
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 flex gap-3 items-start">
+          ${ex.thumbnailDataUrl
+            ? `<img src="${ex.thumbnailDataUrl}" alt="Esempio" class="w-14 h-14 rounded-xl object-cover bg-slate-950 border border-slate-700 shrink-0" />`
+            : `<div class="w-14 h-14 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-300 shrink-0 text-[10px] font-bold text-center px-1">SOLO TESTO</div>`
+          }
+          <div class="flex-1 min-w-0 space-y-1">
+            <div class="flex items-center justify-between gap-1">
+              <span class="px-1.5 py-0.5 rounded bg-slate-800 text-[9px] font-bold text-cyan-300 uppercase">${ex.mode}</span>
+              <span class="text-[9px] text-slate-500">${ex.timestamp}</span>
+            </div>
+            <div class="text-xs leading-snug">
+              <span class="text-rose-400 line-through">${ex.wrongPrediction || '—'}</span>
+              <span class="text-slate-500 mx-1">→</span>
+              <span class="text-emerald-400 font-bold">${ex.correctPart}</span>
+            </div>
+            ${ex.note ? `<p class="text-[11px] text-slate-300 italic">"${ex.note}"</p>` : ''}
+          </div>
+          <button data-del-id="${ex.id}" class="del-train-btn p-1.5 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
+            </svg>
+          </button>
+        </div>
+      `).join('');
+
+      document.querySelectorAll('.del-train-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = Number(btn.dataset.delId);
+          state.training = state.training.filter(x => x.id !== id);
+          localStorage.setItem(STORAGE_KEYS.training, JSON.stringify(state.training));
+          updateTrainingBadges();
+          renderTrainingList();
+          showToast('Esempio rimosso.', 'info');
+        });
+      });
+    }
+
+    function renderHistory() {
+      if (!state.history.length) {
+        el.historyList.innerHTML = `<div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-6 text-center text-xs text-slate-400">Nessuna scansione nello storico.</div>`;
+        return;
+      }
+      el.historyList.innerHTML = state.history.map(item => `
+        <button type="button" data-hid="${item.id}" class="hist-btn w-full text-left bg-slate-900 border border-slate-800 hover:border-cyan-500/40 rounded-2xl p-3 flex items-center gap-3 active:scale-[0.99] transition">
+          <img src="${item.thumb}" alt="Scan" class="w-12 h-12 rounded-xl object-cover bg-slate-950 border border-slate-700 shrink-0" />
+          <div class="flex-1 min-w-0">
+            <p class="font-display font-bold text-base text-white truncate">${item.combo}</p>
+            <p class="text-[10px] text-slate-400">${item.date} · Modalità ${item.mode}</p>
+          </div>
+          <span class="text-[10px] font-bold text-amber-300 px-2 py-1 rounded-lg bg-amber-500/10 border border-amber-500/30">Correggi</span>
+        </button>
+      `).join('');
+
+      document.querySelectorAll('.hist-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const found = state.history.find(h => String(h.id) === btn.dataset.hid);
+          if (found) {
+            state.lastPrediction = found.pred;
+            switchTab('scanner');
+            setCapturedImage(found.thumb, 'Da storico');
+            el.diagRawJson.textContent = JSON.stringify(found.pred, null, 2);
+            displayResult(found.pred, false);
+          }
+        });
+      });
+    }
+
+    /**
+     * =========================================================
+     * 8. TABS & EVENT LISTENERS
+     * =========================================================
+     */
+    function switchTab(target) {
+      Object.entries(el.tabs).forEach(([k, sec]) => sec.classList.toggle('hidden', k !== target));
+      el.navBtns.forEach(btn => {
+        const active = btn.dataset.tab === target;
+        btn.classList.toggle('text-cyan-400', active);
+        btn.classList.toggle('bg-cyan-500/10', active);
+        btn.classList.toggle('text-slate-400', !active);
+      });
+    }
+
+    el.navBtns.forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+
+    el.modeBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.mode = btn.dataset.mode;
+        el.currentModeLabel.textContent = state.mode;
+        el.modeBtns.forEach(b => {
+          b.className = b === btn
+            ? 'mode-btn py-2 px-1 rounded-xl text-[11px] font-bold transition-all bg-cyan-400 text-slate-950 shadow'
+            : 'mode-btn py-2 px-1 rounded-xl text-[11px] font-bold transition-all text-slate-400 hover:text-white';
+        });
+        updateSlotUI();
+      });
+    });
+
+    el.angleSlotBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.activeSlot = Number(btn.dataset.slot);
+        updateSlotUI();
+        const existing = state.montatoSlots[state.activeSlot];
+        if (existing) {
+          el.previewImage.src = existing.dataUrl;
+          el.previewImage.classList.remove('hidden');
+          el.viewportPlaceholder.classList.add('hidden');
+        }
+      });
+    });
+
+    // Update chart live when teaching dropdowns change
+    [el.teachBlade, el.teachRatchet, el.teachBit].forEach(sel => {
+      sel.addEventListener('change', () => {
+        const b = BX_DB.blades.find(x => x.name === el.teachBlade.value) || null;
+        const r = BX_DB.ratchets.find(x => x.name === el.teachRatchet.value) || null;
+        const bt = BX_DB.bits.find(x => x.name === el.teachBit.value) || null;
+        renderStatsChart(b, r, bt);
+      });
+    });
+
+    el.dbCatBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.dbCategory = btn.dataset.dbcat;
+        el.dbCatBtns.forEach(b => {
+          b.className = b === btn
+            ? 'db-cat-btn py-2 rounded-xl text-xs font-bold bg-cyan-400 text-slate-950 transition'
+            : 'db-cat-btn py-2 rounded-xl text-xs font-bold text-slate-400 hover:text-white transition';
+        });
+        renderDatabase();
+      });
+    });
+
+    el.dbSearchInput.addEventListener('input', renderDatabase);
+
+    el.openCameraBtn.addEventListener('click', startCamera);
+    el.closeCameraBtn.addEventListener('click', stopCamera);
+    el.switchCameraBtn.addEventListener('click', () => {
+      state.facingMode = state.facingMode === 'environment' ? 'user' : 'environment';
+      startCamera();
+    });
+    el.shutterBtn.addEventListener('click', takeSnapshot);
+
+    el.fileInput.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 1024;
+          let w = img.width, h = img.height;
+          if (w > maxDim || h > maxDim) {
+            const ratio = Math.min(maxDim / w, maxDim / h);
+            w = Math.round(w * ratio);
+            h = Math.round(h * ratio);
+          }
+          el.captureCanvas.width = w;
+          el.captureCanvas.height = h;
+          el.captureCanvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          stopCamera();
+          setCapturedImage(el.captureCanvas.toDataURL('image/jpeg', 0.85), `${w}×${h}px`);
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+      e.target.value = '';
+    });
+
+    el.retakeBtn.addEventListener('click', resetScanner);
+    el.analyzeBtn.addEventListener('click', analyzeWithAI);
+    el.saveCorrectionBtn.addEventListener('click', saveCorrection);
+
+    el.addManualRuleBtn.addEventListener('click', () => {
+      const right = el.manualRuleRight.value.trim();
+      if (!right) {
+        showToast('Inserisci almeno il nome del pezzo corretto.', 'warning');
+        return;
+      }
+      state.training.unshift({
+        id: Date.now(),
+        timestamp: new Date().toLocaleString('it-IT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }),
+        mode: el.manualRuleMode.value,
+        wrongPrediction: el.manualRuleWrong.value.trim() || 'Sconosciuto',
+        correctPart: right,
+        note: el.manualRuleNote.value.trim(),
+        thumbnailDataUrl: null
+      });
+      localStorage.setItem(STORAGE_KEYS.training, JSON.stringify(state.training));
+      el.manualRuleWrong.value = '';
+      el.manualRuleRight.value = '';
+      el.manualRuleNote.value = '';
+      updateTrainingBadges();
+      renderTrainingList();
+      showToast('Regola testuale aggiunta!', 'success');
+    });
+
+    el.exportTrainBtn.addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state.training, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `beyblade-x-ai-training-${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Dataset esportato in JSON!', 'success');
+    });
+
+    el.importTrainInput.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const imported = JSON.parse(ev.target.result);
+          if (!Array.isArray(imported)) throw new Error('Formato non valido');
+          state.training = imported;
+          localStorage.setItem(STORAGE_KEYS.training, JSON.stringify(state.training));
+          updateTrainingBadges();
+          renderTrainingList();
+          showToast(`Importati ${imported.length} esempi!`, 'success');
+        } catch (err) {
+          showToast('File JSON di addestramento non valido.', 'error');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    el.resetTrainBtn.addEventListener('click', () => {
+      askConfirm('Azzera Memoria IA', 'Vuoi eliminare tutte le correzioni e le foto Few-Shot salvate?', () => {
+        state.training = [];
+        localStorage.removeItem(STORAGE_KEYS.training);
+        updateTrainingBadges();
+        renderTrainingList();
+        showToast('Memoria IA azzerata.', 'info');
+      });
+    });
+
+    el.clearHistoryBtn.addEventListener('click', () => {
+      askConfirm('Svuota Storico', 'Vuoi cancellare tutte le scansioni recenti dallo storico?', () => {
+        state.history = [];
+        localStorage.removeItem(STORAGE_KEYS.history);
+        renderHistory();
+        showToast('Storico svuotato.', 'info');
+      });
+    });
+
+    el.copyJsonBtn.addEventListener('click', () => {
+      const ta = document.createElement('textarea');
+      ta.value = el.diagRawJson.textContent;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('JSON copiato!', 'success');
+      } catch (e) {
+        showToast('Copia non riuscita.', 'error');
+      }
+      document.body.removeChild(ta);
+    });
+
+    // API Settings Modal Listeners
+    el.openSettingsBtn.addEventListener('click', openSettingsModal);
+    el.bannerOpenSettingsBtn.addEventListener('click', openSettingsModal);
+    el.errorOpenSettingsBtn.addEventListener('click', openSettingsModal);
+    el.diagOpenSettingsBtn.addEventListener('click', openSettingsModal);
+    el.closeSettingsBtn.addEventListener('click', closeSettingsModal);
+    el.closeScanErrorBtn.addEventListener('click', hideScanError);
+
+    el.toggleApiKeyVisBtn.addEventListener('click', () => {
+      const isPass = el.modalApiKeyInput.type === 'password';
+      el.modalApiKeyInput.type = isPass ? 'text' : 'password';
+      el.toggleApiKeyVisBtn.textContent = isPass ? 'Nascondi' : 'Mostra';
+    });
+
+    el.testApiBtn.addEventListener('click', testApiConnection);
+
+    el.saveApiSettingsBtn.addEventListener('click', () => {
+      state.apiKey = (el.modalApiKeyInput.value || '').trim();
+      state.model = el.modalModelSelect.value || 'gemini-2.5-flash';
+      localStorage.setItem(STORAGE_KEYS.apiKey, state.apiKey);
+      localStorage.setItem(STORAGE_KEYS.model, state.model);
+      updateApiUiStatus();
+      hideScanError();
+      closeSettingsModal();
+      showToast('Impostazioni API salvate!', 'success');
+    });
+
+    el.clearApiKeyBtn.addEventListener('click', () => {
+      state.apiKey = DEFAULT_API_KEY;
+      el.modalApiKeyInput.value = '';
+      localStorage.removeItem(STORAGE_KEYS.apiKey);
+      updateApiUiStatus();
+      showToast('Chiave API rimossa dal dispositivo.', 'info');
+    });
+
+    // Init
+    updateApiUiStatus();
+    populateTeachDropdowns();
+    renderDatabase();
+    updateTrainingBadges();
+    renderTrainingList();
+    renderHistory();
+    updateSlotUI();
+  </script>
+</body>
+</html>
