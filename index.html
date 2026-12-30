@@ -1252,26 +1252,6 @@
       setCapturedImage(dataUrl, `${w}×${h}px`);
     }
 
-    function setCapturedImage(dataUrl, resolution) {
-      state.capturedDataUrl = dataUrl;
-      state.lastResolution = resolution;
-      el.diagResolution.textContent = resolution;
-      el.previewImage.src = dataUrl;
-      el.previewImage.classList.remove('hidden');
-      el.viewportPlaceholder.classList.add('hidden');
-      el.captureActions.classList.add('hidden');
-      el.analyzeBar.classList.remove('hidden');
-    }
-
-    function resetScanner() {
-      stopCamera();
-      state.capturedDataUrl = null;
-      el.previewImage.classList.add('hidden');
-      el.viewportPlaceholder.classList.remove('hidden');
-      el.analyzeBar.classList.add('hidden');
-      el.captureActions.classList.remove('hidden');
-    }
-
     /**
      * =========================================================
      * 6. GEMINI VISION API & API SETTINGS / DIAGNOSTICS
